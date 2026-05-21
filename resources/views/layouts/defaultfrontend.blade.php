@@ -28,11 +28,15 @@
         <meta property="og:description" content="{{ $pageDescription }}">
         <meta property="og:url" content="{{ $pageUrl }}">
         <meta property="og:image" content="{{ $pageImage }}">
+        <meta property="og:image:secure_url" content="{{ $pageImage }}">
         <meta property="og:image:alt" content="{{ $pageTitle }}">
         <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:url" content="{{ $pageUrl }}">
         <meta name="twitter:title" content="{{ $pageTitle }}">
         <meta name="twitter:description" content="{{ $pageDescription }}">
         <meta name="twitter:image" content="{{ $pageImage }}">
+        <meta name="twitter:image:alt" content="{{ $pageTitle }}">
+        <link rel="image_src" href="{{ $pageImage }}">
 	<!-- Favicon Icon -->
 	<link rel="shortcut icon" type="image/x-icon" href="{{ asset('asset_frontend/images/logoce.png') }}">
 	<!-- Google Fonts Css-->

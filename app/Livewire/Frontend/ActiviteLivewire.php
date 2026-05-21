@@ -14,6 +14,12 @@ class ActiviteLivewire extends Component
          $activities=Activiteprogramme::where('statut','effectif')->orderBy('dateactivite','DESC')->paginate(6);
         return view('livewire.frontend.activite-livewire',[
             'activities'=>$activities,
-        ])->layout('layouts.defaultfrontend', ['title' => 'Activités']);
+        ])->layout('layouts.defaultfrontend', [
+            'title' => 'Activités',
+            'metaDescription' => 'Découvrez et partagez les activités, célébrations et événements de la Croisade Eucharistique du Diocèse de Goma.',
+            'metaImage' => asset('asset_frontend/images/logoce.png'),
+            'metaUrl' => route('activites'),
+            'metaType' => 'website',
+        ]);
     }
 }

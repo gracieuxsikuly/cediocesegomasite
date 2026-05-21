@@ -47,6 +47,12 @@ public function mount()
             'activities'=>$activities,
             'resources'=>$resources,
             'sliders'=>$sliders,
-        ])->layout('layouts.defaultfrontend', ['title' => 'Accueil']);
+        ])->layout('layouts.defaultfrontend', [
+            'title' => 'Accueil',
+            'metaDescription' => 'Plateforme officielle de la Croisade Eucharistique du Diocèse de Goma : activités, ressources spirituelles, galerie, Radio Maria et informations du mouvement.',
+            'metaImage' => asset('asset_frontend/images/logoce.png'),
+            'metaUrl' => route('acceuil'),
+            'metaType' => 'website',
+        ]);
     }
 }

@@ -28,7 +28,7 @@ class Detailactivite extends Component
         ])->layout('layouts.defaultfrontend', [
             'title' => $activity->titre,
             'metaDescription' => $description ?: 'Découvrez cette activité de la Croisade Eucharistique du Diocèse de Goma.',
-            'metaImage' => $activity->image1 ? asset('storage/' . $activity->image1) : asset('asset_frontend/images/logoce.png'),
+            'metaImage' => asset('asset_frontend/images/logoce.png'),
             'metaUrl' => route('detailactivite', ['slug' => $activity->slug]),
             'metaType' => 'article',
         ]);

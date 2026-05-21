@@ -19,11 +19,15 @@
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:url" content="{{ $url }}">
     <meta property="og:image" content="{{ $image }}">
+    <meta property="og:image:secure_url" content="{{ $image }}">
     <meta property="og:image:alt" content="{{ $title }}">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ $url }}">
     <meta name="twitter:title" content="{{ $pageTitle }}">
     <meta name="twitter:description" content="{{ $description }}">
     <meta name="twitter:image" content="{{ $image }}">
+    <meta name="twitter:image:alt" content="{{ $title }}">
+    <link rel="image_src" href="{{ $image }}">
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('asset_frontend/images/logoce.png') }}">
     <link href="{{ asset('asset_frontend/css/bootstrap.min.css') }}" rel="stylesheet" media="screen">
     <link href="{{ asset('asset_frontend/css/all.css') }}" rel="stylesheet" media="screen">
