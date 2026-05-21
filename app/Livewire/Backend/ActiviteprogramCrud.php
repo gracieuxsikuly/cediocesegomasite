@@ -94,8 +94,8 @@ class ActiviteprogramCrud extends Component
             'dateactivite' => $this->dateactivite,
             'emplacement' => $this->emplacement,
             'typeactivite' => $this->typeactivite,
-            'doyenne_id' => $this->doyenne_id,
-            'paroisse_id' => $this->paroisse_id,
+            'doyenne_id' => $this->doyenne_id ?: null,
+            'paroisse_id' => $this->paroisse_id ?: null,
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,
             'slug' => $this->slug ?: Str::slug($this->titre),
@@ -137,11 +137,14 @@ class ActiviteprogramCrud extends Component
         $this->dateactivite = $activite->dateactivite;
         $this->emplacement = $activite->emplacement;
         $this->typeactivite = $activite->typeactivite;
-        $this->doyenne_id = $activite->doyenne_id;
-        $this->paroisse_id = $activite->paroisse_id;
+        $this->doyenne_id = $activite->doyenne_id ?? '';
+        $this->paroisse_id = $activite->paroisse_id ?? '';
         $this->slug = $activite->slug;
         $this->start_time = $activite->start_time;
         $this->end_time = $activite->end_time;
+        $this->paroisses = $this->doyenne_id
+            ? Paroisse::where('doyenne_id', $this->doyenne_id)->get()
+            : [];
 
         $this->editMode = true;
         $this->dispatch('openModal');
@@ -159,8 +162,8 @@ class ActiviteprogramCrud extends Component
             'dateactivite' => $this->dateactivite,
             'emplacement' => $this->emplacement,
             'typeactivite' => $this->typeactivite,
-            'doyenne_id' => $this->doyenne_id,
-            'paroisse_id' => $this->paroisse_id,
+            'doyenne_id' => $this->doyenne_id ?: null,
+            'paroisse_id' => $this->paroisse_id ?: null,
             'slug' => $this->slug ?: Str::slug($this->titre),
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,
@@ -247,15 +250,25 @@ class ActiviteprogramCrud extends Component
         $this->reset([
             'activiteId', 'titre', 'description', 'dateactivite', 'emplacement',
             'typeactivite', 'image1', 'image2', 'image3', 
-            'doyenne_id', 'paroisse_id', 'slug', 'editMode'
+            'doyenne_id', 'paroisse_id', 'slug', 'editMode', 'start_time', 'end_time', 'paroisses'
         ]);
         $this->resetErrorBag();
     }
 
     public function updatedDoyenneId($value)
     {
-        // charger les paroisses associées à la doyenne sélectionnée si nécessaire
+        if (! $value) {
+            $this->paroisse_id = '';
+            $this->paroisses = [];
+
+            return;
+        }
+
         $this->paroisses = Paroisse::where('doyenne_id', $value)->get();
+
+        if ($this->paroisse_id && ! $this->paroisses->contains('id', (int) $this->paroisse_id)) {
+            $this->paroisse_id = '';
+        }
     }
 
     public function removeImage($imageField)

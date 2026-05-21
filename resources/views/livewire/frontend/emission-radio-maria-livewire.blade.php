@@ -62,7 +62,14 @@
                                     <li><i class="fa-solid fa-location-dot"></i>Doyenne : <span>{{ $latestEmission->paroisse->doyenne->designation ?? 'N/A' }}</span></li>
                                     <li><i class="fa-regular fa-calendar-days"></i>Date : <span>{{ optional($latestEmission->date_emission)->format('d/m/Y') }}</span></li>
                                     <li><i class="fa-solid fa-headphones"></i>Ecoutes : <span>{{ number_format($latestEmission->nombre_ecoutes ?? 0, 0, ',', ' ') }}</span></li>
+                                    <li><i class="fa-solid fa-heart"></i>J'aime : <span>{{ number_format($latestEmission->nombre_jaimes ?? 0, 0, ',', ' ') }}</span></li>
+                                    <li><i class="fa-solid fa-comments"></i>Commentaires : <span>{{ number_format($latestEmission->commentaires_count ?? 0, 0, ',', ' ') }}</span></li>
                                 </ul>
+                            </div>
+                            <div class="d-flex gap-3 flex-wrap align-items-center mb-3">
+                                <button type="button" class="btn-default" wire:click="toggleLike({{ $latestEmission->id }})">
+                                    {{ session()->has('emission_liked_'.$latestEmission->id) ? "Retirer j'aime" : "J'aime" }}
+                                </button>
                             </div>
                             @include('partials.social-share-buttons', [
                                 'shareUrl' => route('partage.radio-maria', ['emission' => $latestEmission->id]),
@@ -75,6 +82,43 @@
                             <audio controls class="w-100 mt-3" src="{{ $latestAudioUrl }}" wire:key="featured-audio-{{ $latestEmission->id }}-{{ md5($latestEmission->fichier_audio) }}" wire:play="recordListen({{ $latestEmission->id }})">
                                 Votre navigateur ne supporte pas la lecture audio.
                             </audio>
+                            <div class="mt-4">
+                                <h3 class="h4 mb-3">Commentaires</h3>
+                                @if (session()->has('emission_commentaire_message'))
+                                    <div class="alert alert-success">{{ session('emission_commentaire_message') }}</div>
+                                @endif
+                                <form wire:submit.prevent="addCommentaire({{ $latestEmission->id }})" class="mb-4">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <input type="text" class="form-control" wire:model.live="nom" placeholder="Votre nom">
+                                            @error('nom')
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                        <div class="col-md-8">
+                                            <textarea class="form-control" rows="3" wire:model.live="content" placeholder="Votre commentaire"></textarea>
+                                            @error('content')
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                        <div class="col-12">
+                                            <button type="submit" class="btn-default">Publier le commentaire</button>
+                                        </div>
+                                    </div>
+                                </form>
+
+                                @forelse($latestEmission->commentaires as $commentaire)
+                                    <div class="border-top pt-3 mt-3">
+                                        <div class="d-flex justify-content-between gap-3 flex-wrap">
+                                            <strong>{{ $commentaire->nom }}</strong>
+                                            <small class="text-muted">{{ $commentaire->created_at->format('d/m/Y H:i') }}</small>
+                                        </div>
+                                        <p class="mb-0 mt-2">{{ $commentaire->content }}</p>
+                                    </div>
+                                @empty
+                                    <p class="text-muted mb-0">Aucun commentaire pour cette emission.</p>
+                                @endforelse
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -93,10 +137,12 @@
                                 <div class="post-item-body">
                                     <h2>{{ $topEmission->titre }}</h2>
                                     <p><i class="fa-solid fa-headphones"></i> {{ number_format($topEmission->nombre_ecoutes ?? 0, 0, ',', ' ') }} ecoute(s)</p>
+                                    <p><i class="fa-solid fa-heart"></i> {{ number_format($topEmission->nombre_jaimes ?? 0, 0, ',', ' ') }} j'aime</p>
+                                    <p><i class="fa-solid fa-comments"></i> {{ number_format($topEmission->commentaires_count ?? 0, 0, ',', ' ') }} commentaire(s)</p>
                                     <p><i class="fa-regular fa-calendar-days"></i> {{ optional($topEmission->date_emission)->format('d/m/Y') }}</p>
                                 </div>
                                 <div class="post-item-footer">
-                                    <a href="{{ route('emissions.radio-maria.frontend', ['emission' => $topEmission->id]) }}" class="read-more-btn">Ecouter</a>
+                                    <button type="button" class="read-more-btn border-0 bg-transparent p-0" wire:click="selectEmission({{ $topEmission->id }})">Ecouter et commenter</button>
                                 </div>
                             </div>
                         </div>
@@ -155,6 +201,8 @@
                                         <li><i class="fa-solid fa-tag"></i>Doyenne : <span>{{ $emission->paroisse->doyenne->designation ?? 'N/A' }}</span></li>
                                         <li><i class="fa-regular fa-calendar-days"></i>Date : <span>{{ optional($emission->date_emission)->format('d/m/Y') }}</span></li>
                                         <li><i class="fa-solid fa-headphones"></i>Ecoutes : <span>{{ number_format($emission->nombre_ecoutes ?? 0, 0, ',', ' ') }}</span></li>
+                                        <li><i class="fa-solid fa-heart"></i>J'aime : <span>{{ number_format($emission->nombre_jaimes ?? 0, 0, ',', ' ') }}</span></li>
+                                        <li><i class="fa-solid fa-comments"></i>Commentaires : <span>{{ number_format($emission->commentaires_count ?? 0, 0, ',', ' ') }}</span></li>
                                     </ul>
                                 </div>
                                 @include('partials.social-share-buttons', [
@@ -165,6 +213,12 @@
                                 @if($emission->description)
                                     <p>{{ Str::limit($emission->description, 120) }}</p>
                                 @endif
+                                <div class="d-flex justify-content-between gap-3 flex-wrap align-items-center mb-3">
+                                    <button type="button" class="btn-default" wire:click="toggleLike({{ $emission->id }})">
+                                        {{ session()->has('emission_liked_'.$emission->id) ? "Retirer j'aime" : "J'aime" }}
+                                    </button>
+                                    <button type="button" class="read-more-btn border-0 bg-transparent p-0" wire:click="selectEmission({{ $emission->id }})">Commenter</button>
+                                </div>
                                 <audio controls class="w-100 mt-3" src="{{ $emissionAudioUrl }}" wire:key="emission-audio-{{ $emission->id }}-{{ md5($emission->fichier_audio) }}" wire:play="recordListen({{ $emission->id }})">
                                     Votre navigateur ne supporte pas la lecture audio.
                                 </audio>

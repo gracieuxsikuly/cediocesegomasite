@@ -38,11 +38,11 @@
 
             <div class="row">
                 @forelse ($doyennes as $doyenne)
-                    <div class="col-lg-6 col-md-12">
+                    <div class="col-xl-4 col-md-6">
                         <div class="blog-item wow fadeInUp h-100">
                             <div class="post-featured-image" data-cursor-text="Voir">
                                 <figure>
-                                    <img src="{{ asset('asset_frontend/images/about-us-img-3.jpg') }}" alt="{{ $doyenne->designation }}">
+                                    <img src="{{ asset('asset_frontend/images/about-us-img-3.jpg') }}" alt="{{ $doyenne->designation }}" style="height: 220px; width: 100%; object-fit: cover;">
                                 </figure>
                             </div>
                             <div class="post-item-body">
@@ -53,24 +53,11 @@
                                     <p class="mb-2"><i class="fa-solid fa-phone"></i> {{ $doyenne->contact }}</p>
                                 @endif
                                 <p class="mb-3"><i class="fa-solid fa-people-group"></i> {{ number_format((int) $doyenne->nombreaproximatifmembre, 0, ',', ' ') }} membres approximatifs</p>
-
-                                <h3 class="h5 mb-3">Paroisses rattachees ({{ $doyenne->paroisses_count }})</h3>
-                                <div class="row g-2">
-                                    @forelse($doyenne->paroisses as $paroisse)
-                                        <div class="col-md-6">
-                                            <div class="p-3 bg-light rounded h-100">
-                                                <strong>{{ $paroisse->designation }}</strong>
-                                                <br><small class="text-muted">{{ $paroisse->localisation }}</small>
-                                                @if($paroisse->responsable)
-                                                    <br><small>{{ ucfirst($paroisse->fonction) }}: {{ $paroisse->responsable }}</small>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @empty
-                                        <div class="col-12">
-                                            <p class="text-muted mb-0">Aucune paroisse rattachee pour le moment.</p>
-                                        </div>
-                                    @endforelse
+                                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                                    <span class="badge bg-light text-dark px-3 py-2">
+                                        {{ $doyenne->paroisses_count }} paroisse(s) rattachee(s)
+                                    </span>
+                                    <a href="{{ route('doyennes.show', ['doyenne' => $doyenne->id]) }}" class="read-more-btn">Voir les details</a>
                                 </div>
                             </div>
                         </div>

@@ -22,10 +22,11 @@ class ParoisseCrud extends Component
 protected $rules = [
         'designation' => 'required|string|max:255',
         'localisation' => 'required|string|max:255',
-        'responsable' => 'required|string|max:255',
+    'responsable' => 'nullable|string|max:255',
         'nombreaproximatifmembre' => 'required|integer|min:1',
-        'fonction' => 'required|string|max:255',
-        'contact' => 'required|string|max:255',
+    'fonction' => 'nullable|string|max:255',
+    'contact' => 'nullable|string|max:255',
+    'doyenne_id' => 'required|exists:doyennes,id',
     ];
     public function render()
     {
@@ -57,10 +58,10 @@ protected $rules = [
             'localisation' => $this->localisation,
             'longitude' => $this->longitude,
             'latitude' => $this->latitude,
-            'responsable' => $this->responsable,
+            'responsable' => $this->responsable ?: null,
             'nombreaproximatifmembre' => $this->nombreaproximatifmembre,
-            'fonction' => $this->fonction,
-            'contact' => $this->contact,
+            'fonction' => $this->fonction ?: null,
+            'contact' => $this->contact ?: null,
             'doyenne_id' => $this->doyenne_id,
         ]);
 
@@ -78,10 +79,10 @@ protected $rules = [
         $this->localisation = $paroisse->localisation;
         $this->longitude = $paroisse->longitude;
         $this->latitude = $paroisse->latitude;
-        $this->responsable = $paroisse->responsable;
+        $this->responsable = $paroisse->responsable ?? '';
         $this->nombreaproximatifmembre = $paroisse->nombreaproximatifmembre;
-        $this->fonction = $paroisse->fonction;
-        $this->contact = $paroisse->contact;
+        $this->fonction = $paroisse->fonction ?? '';
+        $this->contact = $paroisse->contact ?? '';
         $this->doyenne_id = $paroisse->doyenne_id;
 
         $this->editMode = true;
@@ -98,10 +99,10 @@ protected $rules = [
             'localisation' => $this->localisation,
             'longitude' => $this->longitude,
             'latitude' => $this->latitude,
-            'responsable' => $this->responsable,
+            'responsable' => $this->responsable ?: null,
             'nombreaproximatifmembre' => $this->nombreaproximatifmembre,
-            'fonction' => $this->fonction,
-            'contact' => $this->contact,
+            'fonction' => $this->fonction ?: null,
+            'contact' => $this->contact ?: null,
             'doyenne_id' => $this->doyenne_id,
         ]);
 
@@ -116,8 +117,8 @@ protected $rules = [
     {
         $this->reset([
             'paroisseId', 'designation', 'localisation',
-            'longitude', 'latitude', 'nombreaproximatifmembre',
-            'fonction', 'contact', 'editMode'
+            'longitude', 'latitude', 'responsable', 'nombreaproximatifmembre',
+            'fonction', 'contact', 'doyenne_id', 'editMode'
         ]);
     }
     public function deleteParoisse($id){

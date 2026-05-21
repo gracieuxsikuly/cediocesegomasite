@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Models\EmissionRadioMariaCommentaire;
 use App\Models\EmissionRadioMaria;
 use App\Models\Paroisse;
 use Livewire\Component;
@@ -15,6 +16,8 @@ class EmissionRadioMariaLivewire extends Component
     public $dateEmission = '';
     public $searchTerm = '';
     public $emission = '';
+    public $nom = '';
+    public $content = '';
 
     protected $queryString = [
         'emission' => ['except' => ''],
@@ -47,9 +50,61 @@ class EmissionRadioMariaLivewire extends Component
         $this->skipRender();
     }
 
+    protected function rules()
+    {
+        return [
+            'nom' => 'required|string|max:255',
+            'content' => 'required|string|max:1000',
+        ];
+    }
+
+    public function selectEmission($emissionId)
+    {
+        $this->emission = (string) $emissionId;
+    }
+
+    public function toggleLike($emissionId)
+    {
+        $emission = EmissionRadioMaria::whereKey($emissionId)
+            ->where('statut', 'publie')
+            ->firstOrFail();
+
+        $sessionKey = $this->likeSessionKey($emissionId);
+
+        if (session()->has($sessionKey)) {
+            if (($emission->nombre_jaimes ?? 0) > 0) {
+                $emission->decrement('nombre_jaimes');
+            }
+
+            session()->forget($sessionKey);
+
+            return;
+        }
+
+        $emission->increment('nombre_jaimes');
+        session()->put($sessionKey, true);
+    }
+
+    public function addCommentaire($emissionId)
+    {
+        $this->validate();
+
+        EmissionRadioMariaCommentaire::create([
+            'emission_radio_maria_id' => $emissionId,
+            'nom' => $this->nom,
+            'content' => $this->content,
+        ]);
+
+        $this->emission = (string) $emissionId;
+        $this->reset('content');
+
+        session()->flash('emission_commentaire_message', 'Votre commentaire a ete ajoute avec succes.');
+    }
+
     public function render()
     {
         $query = EmissionRadioMaria::with('paroisse.doyenne')
+            ->withCount('commentaires')
             ->where('statut', 'publie')
             ->when($this->paroisseId, function ($subQuery) {
                 $subQuery->where('paroisse_id', $this->paroisseId);
@@ -69,15 +124,28 @@ class EmissionRadioMariaLivewire extends Component
             ->orderByDesc('date_emission');
 
         $selectedEmission = $this->emission
-            ? EmissionRadioMaria::with('paroisse.doyenne')
+            ? EmissionRadioMaria::with([
+                'paroisse.doyenne',
+                'commentaires' => fn ($query) => $query->latest()->take(10),
+            ])
+                ->withCount('commentaires')
                 ->where('statut', 'publie')
                 ->find($this->emission)
             : null;
 
+        $latestEmission = $selectedEmission ?: (clone $query)->first();
+
+        if ($latestEmission && ! $latestEmission->relationLoaded('commentaires')) {
+            $latestEmission->load([
+                'commentaires' => fn ($query) => $query->latest()->take(10),
+            ]);
+        }
+
         return view('livewire.frontend.emission-radio-maria-livewire', [
-            'latestEmission' => $selectedEmission ?: (clone $query)->first(),
+            'latestEmission' => $latestEmission,
             'emissions' => $query->paginate(6),
             'topEmissions' => EmissionRadioMaria::with('paroisse.doyenne')
+                ->withCount('commentaires')
                 ->where('statut', 'publie')
                 ->orderByDesc('nombre_ecoutes')
                 ->orderByDesc('date_emission')
@@ -85,5 +153,10 @@ class EmissionRadioMariaLivewire extends Component
                 ->get(),
             'paroisses' => Paroisse::with('doyenne')->orderBy('designation')->get(),
         ])->layout('layouts.defaultfrontend', ['title' => 'Emissions Radio Maria']);
+    }
+
+    private function likeSessionKey(int $emissionId): string
+    {
+        return 'emission_liked_'.$emissionId;
     }
 }

@@ -68,6 +68,8 @@
                                     <li><i class="fa-solid fa-user"></i>Lieu : <span>{{ $activity->emplacement }}</span></li>
                                     <li><i class="fa-solid fa-tag"></i>Categories : <span>{{ $activity->typeactivite }}</span></li>
                                     <li><i class="fa-regular fa-calendar-days"></i>Date & Heure : <span>{{ $date->translatedFormat('F') }} {{ $date->format('d') }} - on {{ $activity->start_time }} - {{ $activity->end_time }}</span></li>
+                                    <li><i class="fa-solid fa-eye"></i>Vues : <span>{{ number_format($activity->nombre_vues ?? 0, 0, ',', ' ') }}</span></li>
+                                    <li><i class="fa-solid fa-comments"></i>Commentaires : <span>{{ number_format($activity->commentaire_count ?? 0, 0, ',', ' ') }}</span></li>
                                 </ul>
                             </div>
                             {{-- buton voir --}}

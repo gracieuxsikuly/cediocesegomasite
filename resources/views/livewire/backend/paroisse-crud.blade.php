@@ -172,7 +172,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="responsable" class="form-label">Responsable</label>
+                                        <label for="responsable" class="form-label">Responsable (optionnel)</label>
                                         <input type="text" class="form-control" id="responsable"
                                             wire:model.live="responsable" placeholder="Entrez le nom du responsable">
                                         @error('responsable')
@@ -185,7 +185,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="fonction" class="form-label">Fonction</label>
+                                        <label for="fonction" class="form-label">Fonction (optionnelle)</label>
                                         <select class="form-control" id="fonction" wire:model.live="fonction">
                                             <option value="">Sélectionnez une fonction</option>
                                             <option value="zelateur">Zélateur</option>
@@ -198,7 +198,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="contact" class="form-label">Contact</label>
+                                        <label for="contact" class="form-label">Contact (optionnel)</label>
                                         <input type="text" class="form-control" id="contact" wire:model.live="contact"
                                             placeholder="Entrez le contact">
                                         @error('contact')

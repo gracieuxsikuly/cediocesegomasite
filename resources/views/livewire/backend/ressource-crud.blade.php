@@ -37,6 +37,7 @@
                                         <th>Titre</th>
                                         <th>Description</th>
                                         <th>Type</th>
+                                        <th>Vues</th>
                                         <th>Date de création</th>
                                         <th>Actions</th>
                                     </tr>
@@ -59,6 +60,7 @@
                                                 {{ $typeOptions[$ressource->typeressource] ?? $ressource->typeressource }}
                                             </span>
                                         </td>
+                                        <td>{{ number_format($ressource->nombre_vues ?? 0, 0, ',', ' ') }}</td>
                                         <td>{{ $ressource->created_at->format('d/m/Y H:i') }}</td>
                                         <td>
                                             <div class="btn-group" role="group">
@@ -82,7 +84,7 @@
                                     </tr>
                                     @empty
                                     <tr>
-                                        <td colspan="6" class="text-center">Aucune ressource trouvée.</td>
+                                        <td colspan="7" class="text-center">Aucune ressource trouvée.</td>
                                     </tr>
                                     @endforelse
                                 </tbody>
@@ -230,6 +232,12 @@
                         <div class="col-md-6">
                             <strong>Date de création:</strong>
                             <span class="ms-2">{{ $selectedRessource->created_at->format('d/m/Y H:i') }}</span>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <strong>Vues frontend:</strong>
+                            <span class="ms-2">{{ number_format($selectedRessource->nombre_vues ?? 0, 0, ',', ' ') }}</span>
                         </div>
                     </div>
                     <div class="row mt-3">

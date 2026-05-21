@@ -260,9 +260,9 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="doyenne_id" class="form-label">Doyenne</label>
+                                        <label for="doyenne_id" class="form-label">Doyenne (optionnelle)</label>
                                         <select class="form-control" id="doyenne_id" wire:model.live="doyenne_id">
-                                            <option value="">Sélectionnez une doyenne</option>
+                                            <option value="">Aucune doyenne</option>
                                             @foreach($doyennes as $doyenne)
                                                 <option value="{{ $doyenne->id }}">{{ $doyenne->designation }}</option>
                                             @endforeach
@@ -274,9 +274,9 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="paroisse_id" class="form-label">Paroisse</label>
+                                        <label for="paroisse_id" class="form-label">Paroisse (optionnelle)</label>
                                         <select class="form-control" id="paroisse_id" wire:model.live="paroisse_id">
-                                            <option value="">Sélectionnez une paroisse</option>
+                                            <option value="">Aucune paroisse</option>
                                             @foreach($paroisses as $paroisse)
                                                 <option value="{{ $paroisse->id }}">{{ $paroisse->designation }}</option>
                                             @endforeach

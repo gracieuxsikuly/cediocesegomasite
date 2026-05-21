@@ -63,6 +63,8 @@
                                             <li><i class="fa-solid fa-tag"></i>Categorie : <span>{{ $activity->typeactivite ?? 'N/A' }}</span></li>
                                             <li><i class="fa-solid fa-church"></i>Paroisse : <span>{{ $activity->paroisse->designation ?? 'N/A' }}</span></li>
                                             <li><i class="fa-solid fa-people-group"></i>Doyenne : <span>{{ $activity->doyenne->designation ?? 'N/A' }}</span></li>
+                                                    <li><i class="fa-solid fa-eye"></i>Vues : <span>{{ number_format($activity->nombre_vues ?? 0, 0, ',', ' ') }}</span></li>
+                                                    <li><i class="fa-solid fa-comments"></i>Commentaires : <span>{{ number_format($activity->commentaire_count ?? 0, 0, ',', ' ') }}</span></li>
                                             @if($activity->dateactivite)
                                                 <li><i class="fa-regular fa-calendar-days"></i>Date : <span>{{ \Carbon\Carbon::parse($activity->dateactivite)->format('d/m/Y') }}</span></li>
                                             @endif
@@ -101,6 +103,8 @@
                             @endif
                             <p><strong>Paroisse:</strong> {{ $activity->paroisse->designation ?? 'N/A' }}</p>
                             <p><strong>Doyenne:</strong> {{ $activity->doyenne->designation ?? 'N/A' }}</p>
+                            <p><strong>Vues:</strong> {{ number_format($activity->nombre_vues ?? 0, 0, ',', ' ') }}</p>
+                            <p><strong>Commentaires:</strong> {{ number_format($activity->commentaire_count ?? 0, 0, ',', ' ') }}</p>
                             @include('partials.social-share-buttons', [
                                 'shareUrl' => $activityShareUrl,
                                 'shareTitle' => $activity->titre,
@@ -109,6 +113,55 @@
                         </div>
                         <div class="post-item-footer">
                             <a href="{{ route('activites') }}" class="read-more-btn">Retour aux activites</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-12 mt-4">
+                    <div class="blog-item wow fadeInUp">
+                        <div class="post-item-body">
+                            <h2>Laisser un commentaire</h2>
+                            @if (session()->has('commentaire_message'))
+                                <div class="alert alert-success">{{ session('commentaire_message') }}</div>
+                            @endif
+                            <form wire:submit.prevent="addCommentaire">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <input type="text" class="form-control" wire:model.live="nom" placeholder="Votre nom">
+                                        @error('nom')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-8">
+                                        <textarea class="form-control" rows="3" wire:model.live="content" placeholder="Votre commentaire"></textarea>
+                                        @error('content')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn-default">Publier le commentaire</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-12 mt-4">
+                    <div class="blog-item wow fadeInUp">
+                        <div class="post-item-body">
+                            <h2>Commentaires recents</h2>
+                            @forelse($activity->commentaire as $commentaire)
+                                <div class="border-bottom py-3">
+                                    <div class="d-flex justify-content-between gap-3 flex-wrap">
+                                        <strong>{{ $commentaire->nom }}</strong>
+                                        <small class="text-muted">{{ $commentaire->created_at->format('d/m/Y H:i') }}</small>
+                                    </div>
+                                    <p class="mb-0 mt-2">{{ $commentaire->content }}</p>
+                                </div>
+                            @empty
+                                <p class="text-muted mb-0">Aucun commentaire pour le moment.</p>
+                            @endforelse
                         </div>
                     </div>
                 </div>

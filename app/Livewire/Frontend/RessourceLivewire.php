@@ -9,6 +9,19 @@ use Livewire\Component;
 class RessourceLivewire extends Component
 {
     use WithPagination;
+
+    public function recordView($resourceId)
+    {
+        $sessionKey = 'resource_viewed_'.$resourceId;
+
+        if (session()->has($sessionKey)) {
+            return;
+        }
+
+        Ressource::whereKey($resourceId)->increment('nombre_vues');
+        session()->put($sessionKey, true);
+    }
+
     public function render()
     {
          $resources= Ressource::orderBy('created_at','DESC')->paginate(6);

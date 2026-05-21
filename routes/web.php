@@ -25,6 +25,7 @@ use App\Livewire\Backend\Countmembers;
 use App\Livewire\Frontend\Index;
 use App\Livewire\Frontend\ActiviteLivewire;
 use App\Livewire\Frontend\ContactLivewire;
+use App\Livewire\Frontend\DoyenneDetailLivewire;
 use App\Livewire\Frontend\DoyenneLivewire;
 use App\Livewire\Frontend\GalerieLivewire;
 use App\Livewire\Frontend\AboutLivewire;
@@ -103,6 +104,7 @@ Route::middleware([
 Route::get('/acceuil', Index::class)->name('acceuil');
  Route::get('/apropos-de-nous',AboutLivewire::class)->name('aboutus');
   Route::get('/nos-doyenne',DoyenneLivewire::class)->name('doyennes');
+    Route::get('/nos-doyenne/{doyenne}', DoyenneDetailLivewire::class)->name('doyennes.show');
     Route::get('/nos-activites',ActiviteLivewire::class)->name('activites');
       Route::get('/nos-ressources',RessourceLivewire::class)->name('ressources');
     Route::get('/emissions-radio-maria',EmissionRadioMariaLivewire::class)->name('emissions.radio-maria.frontend');

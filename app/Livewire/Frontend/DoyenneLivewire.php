@@ -12,12 +12,14 @@ class DoyenneLivewire extends Component
 
     public $searchTerm = '';
 
+    public function updatingSearchTerm()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $doyennes = Doyenne::withCount('paroisses')
-            ->with(['paroisses' => function ($query) {
-                $query->orderBy('designation');
-            }])
             ->when($this->searchTerm, function ($query) {
                 $query->where(function ($subQuery) {
                     $subQuery->where('designation', 'like', '%'.$this->searchTerm.'%')

@@ -14,15 +14,22 @@ class EmissionRadioMaria extends Model
         'fichier_audio',
         'statut',
         'nombre_ecoutes',
+        'nombre_jaimes',
     ];
 
     protected $casts = [
         'date_emission' => 'date',
         'nombre_ecoutes' => 'integer',
+        'nombre_jaimes' => 'integer',
     ];
 
     public function paroisse()
     {
         return $this->belongsTo(Paroisse::class);
+    }
+
+    public function commentaires()
+    {
+        return $this->hasMany(EmissionRadioMariaCommentaire::class)->latest();
     }
 }
