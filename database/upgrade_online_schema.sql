@@ -89,3 +89,18 @@ SELECT
 WHERE NOT EXISTS (
   SELECT 1 FROM `users` WHERE `email` = 'stock@example.com'
 );
+
+-- =========================================================
+-- Photos/Videos : origine diocese / doyenne / paroisse / autre
+-- (executer une seule fois ; ignorer l'erreur si colonne deja presente)
+-- =========================================================
+ALTER TABLE `photo_videos`
+  ADD COLUMN `origine_type` VARCHAR(30) NOT NULL DEFAULT 'paroisse' AFTER `liens`;
+
+ALTER TABLE `photo_videos`
+  MODIFY `doyenne_id` BIGINT(20) UNSIGNED NULL,
+  MODIFY `paroisse_id` BIGINT(20) UNSIGNED NULL;
+
+UPDATE `photo_videos` SET `origine_type` = 'paroisse' WHERE `paroisse_id` IS NOT NULL;
+UPDATE `photo_videos` SET `origine_type` = 'doyenne' WHERE `paroisse_id` IS NULL AND `doyenne_id` IS NOT NULL;
+UPDATE `photo_videos` SET `origine_type` = 'diocese' WHERE `paroisse_id` IS NULL AND `doyenne_id` IS NULL;

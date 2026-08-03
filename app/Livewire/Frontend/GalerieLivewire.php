@@ -11,8 +11,8 @@ class GalerieLivewire extends Component
       use WithPagination;
     public function render()
     {
-        $galeries=PhotoVideo::orderBy('id','desc')->paginate(6);
-        $firstPhoto = PhotoVideo::orderBy('id','desc')->first();
+        $galeries = PhotoVideo::with(['doyenne', 'paroisse'])->orderBy('id', 'desc')->paginate(6);
+        $firstPhoto = PhotoVideo::orderBy('id', 'desc')->first();
         return view('livewire.frontend.galerie-livewire',[
             'galeries'=>$galeries,
         ])->layout('layouts.defaultfrontend', [

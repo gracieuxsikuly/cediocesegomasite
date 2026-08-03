@@ -47,6 +47,12 @@
 								<img src="{{ asset($gallerie->liens) }}" alt="{{ $gallerie->designation ?? 'Photo de la galerie' }}">
                             </figure>
                         </a>
+						<p class="mt-2 mb-1 small text-muted">
+							{{ $gallerie->designation }}
+							@if($gallerie->origine_type)
+								— {{ $gallerie->origine_label }}
+							@endif
+						</p>
 						@include('partials.social-share-buttons', [
 							'shareUrl' => route('partage.photo', ['photo' => $gallerie->id]),
 							'shareTitle' => $gallerie->designation ?: 'Photo de la Croisade Eucharistique',

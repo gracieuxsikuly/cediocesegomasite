@@ -19,72 +19,66 @@ class PhotovideoCrud extends Component
     public $editMode = false;
     public $photoVideoId;
 
-    // Champs du formulaire
     public $designation = '';
     public $lien = [];
+    public $origine_type = PhotoVideo::ORIGINE_DIOCESE;
     public $doyenne_id = '';
     public $paroisse_id = '';
     public $paroisses = [];
-
-    protected $rules = [
-        'designation' => 'required|string|max:255',
-        'lien' => 'required|array|min:1',
-        'lien.*' => 'file|mimes:jpg,jpeg,png,gif,mp4,avi,mov,wmv|max:10240', // 10MB max pour les vidéos
-        'doyenne_id' => 'nullable|exists:doyennes,id',
-        'paroisse_id' => 'nullable|exists:paroisses,id',
-    ];
 
     public function render()
     {
         $query = PhotoVideo::with(['doyenne', 'paroisse']);
 
         if ($this->searchTerm) {
-            $query->where(function($q) {
-                $q->where('designation', 'like', '%'.$this->searchTerm.'%')
-                  ->orWhereHas('doyenne', function($q2) {
-                      $q2->where('designation', 'like', '%'.$this->searchTerm.'%');
-                  })
-                  ->orWhereHas('paroisse', function($q2) {
-                      $q2->where('designation', 'like', '%'.$this->searchTerm.'%');
-                  });
+            $term = '%'.$this->searchTerm.'%';
+            $query->where(function ($q) use ($term) {
+                $q->where('designation', 'like', $term)
+                    ->orWhere('origine_type', 'like', $term)
+                    ->orWhereHas('doyenne', fn ($q2) => $q2->where('designation', 'like', $term))
+                    ->orWhereHas('paroisse', fn ($q2) => $q2->where('designation', 'like', $term));
             });
         }
 
-        $photosVideos = $query->orderBy('id', 'desc')->paginate(10);
-        $doyennes = Doyenne::all();
-
         return view('livewire.backend.photovideo-crud', [
-            'photosVideos' => $photosVideos,
-            'doyennes' => $doyennes,
-        ])->layout('layouts.defaultbackend', ['title' => 'Photo & Vidéo']);
+            'photosVideos' => $query->orderBy('id', 'desc')->paginate(10),
+            'doyennes' => Doyenne::orderBy('designation')->get(),
+            'origineOptions' => PhotoVideo::origineOptions(),
+        ])->layout('layouts.defaultbackend', ['title' => 'Photo & Video']);
+    }
+
+    public function updatedOrigineType(): void
+    {
+        $this->doyenne_id = '';
+        $this->paroisse_id = '';
+        $this->paroisses = [];
+    }
+
+    public function updatedDoyenneId($value): void
+    {
+        $this->paroisse_id = '';
+        $this->paroisses = $value
+            ? Paroisse::where('doyenne_id', $value)->orderBy('designation')->get()
+            : [];
     }
 
     public function addPhotoVideo()
     {
-        $this->validate();
+        $this->validate($this->rulesForCreate());
 
-        // Traitement de chaque fichier uploadé
         $uploadedFiles = [];
         foreach ($this->lien as $file) {
-            $fileType = $this->getFileType($file);
-            $folder = $fileType === 'video' ? 'videos' : 'photos';
-            $filePath = PublicMedia::store($file, "uploads/photovideo/{$folder}");
-            $uploadedFiles[] = $filePath;
+            $folder = $this->getFileType($file) === 'video' ? 'videos' : 'photos';
+            $uploadedFiles[] = PublicMedia::store($file, "uploads/photovideo/{$folder}");
         }
 
-        // Créer une entrée pour chaque fichier
         foreach ($uploadedFiles as $filePath) {
-            PhotoVideo::create([
-                'designation' => $this->designation,
-                'liens' => $filePath,
-                'doyenne_id' => $this->doyenne_id,
-                'paroisse_id' => $this->paroisse_id,
-            ]);
+            PhotoVideo::create($this->payload($filePath));
         }
 
         $this->resetForm();
         $this->dispatch('photoVideoAdded');
-        session()->flash('message', count($uploadedFiles) . ' fichier(s) ajouté(s) avec succès.');
+        session()->flash('message', count($uploadedFiles).' fichier(s) ajoute(s) avec succes.');
     }
 
     public function editPhotoVideo($id)
@@ -93,8 +87,20 @@ class PhotovideoCrud extends Component
 
         $this->photoVideoId = $id;
         $this->designation = $photoVideo->designation;
-        $this->doyenne_id = $photoVideo->doyenne_id;
-        $this->paroisse_id = $photoVideo->paroisse_id;
+        $this->origine_type = $photoVideo->origine_type ?: PhotoVideo::ORIGINE_DIOCESE;
+        $this->doyenne_id = $photoVideo->doyenne_id ?: '';
+        $this->paroisse_id = $photoVideo->paroisse_id ?: '';
+        $this->lien = [];
+
+        if ($this->doyenne_id) {
+            $this->paroisses = Paroisse::where('doyenne_id', $this->doyenne_id)->orderBy('designation')->get();
+        } elseif ($this->paroisse_id) {
+            $paroisse = Paroisse::find($this->paroisse_id);
+            if ($paroisse) {
+                $this->doyenne_id = $paroisse->doyenne_id;
+                $this->paroisses = Paroisse::where('doyenne_id', $this->doyenne_id)->orderBy('designation')->get();
+            }
+        }
 
         $this->editMode = true;
         $this->dispatch('openModal');
@@ -102,29 +108,15 @@ class PhotovideoCrud extends Component
 
     public function updatePhotoVideo()
     {
-        $this->validate([
-            'designation' => 'required|string|max:255',
-            'lien' => 'nullable|array',
-            'lien.*' => 'file|mimes:jpg,jpeg,png,gif,mp4,avi,mov,wmv|max:10240',
-            'doyenne_id' => 'nullable|exists:doyennes,id',
-            'paroisse_id' => 'nullable|exists:paroisses,id',
-        ]);
+        $this->validate($this->rulesForUpdate());
 
         $photoVideo = PhotoVideo::findOrFail($this->photoVideoId);
+        $data = $this->payload();
 
-        $data = [
-            'designation' => $this->designation,
-            'doyenne_id' => $this->doyenne_id,
-            'paroisse_id' => $this->paroisse_id,
-        ];
-
-        // Gestion des nouveaux fichiers uploadés
         if ($this->lien && count($this->lien) > 0) {
             PublicMedia::delete($photoVideo->liens);
-
             $file = $this->lien[0];
-            $fileType = $this->getFileType($file);
-            $folder = $fileType === 'video' ? 'videos' : 'photos';
+            $folder = $this->getFileType($file) === 'video' ? 'videos' : 'photos';
             $data['liens'] = PublicMedia::store($file, "uploads/photovideo/{$folder}");
         }
 
@@ -132,13 +124,13 @@ class PhotovideoCrud extends Component
 
         $this->resetForm();
         $this->dispatch('photoVideoUpdated');
-        session()->flash('message', 'Photo/Vidéo modifiée avec succès.');
+        session()->flash('message', 'Photo/Video modifiee avec succes.');
     }
 
     public function deletePhotoVideo($id)
     {
-        LivewireAlert::title('Suppression Photo/Vidéo')
-            ->text('Êtes-vous sûr de vouloir supprimer cet élément ?')
+        LivewireAlert::title('Suppression Photo/Video')
+            ->text('Etes-vous sur de vouloir supprimer cet element ?')
             ->asConfirm()
             ->onConfirm('deleteItem', ['id' => $id])
             ->show();
@@ -146,21 +138,19 @@ class PhotovideoCrud extends Component
 
     public function deleteItem($data)
     {
-        $itemId = $data['id'];
-        $photoVideo = PhotoVideo::find($itemId);
-            
+        $photoVideo = PhotoVideo::find($data['id'] ?? null);
+
         if ($photoVideo) {
             PublicMedia::delete($photoVideo->liens);
-            
             $photoVideo->delete();
-            
+
             LivewireAlert::title('Success')
-                ->text('Photo/Vidéo supprimée avec succès')
+                ->text('Photo/Video supprimee avec succes')
                 ->success()
                 ->timer(5000)
                 ->show();
-            
-            session()->flash('message', 'Photo/Vidéo supprimée avec succès.');
+
+            session()->flash('message', 'Photo/Video supprimee avec succes.');
         }
     }
 
@@ -172,81 +162,113 @@ class PhotovideoCrud extends Component
         if ($download) {
             return $download;
         }
-        
-        session()->flash('error', 'Fichier non trouvé.');
+
+        session()->flash('error', 'Fichier non trouve.');
+
         return redirect()->back();
     }
 
-    public function viewFile($id)
+    public function isImage($filePath): bool
     {
-        $photoVideo = PhotoVideo::findOrFail($id);
-
-        return PublicMedia::url($photoVideo->liens);
+        return in_array(strtolower(pathinfo((string) $filePath, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true);
     }
 
-    /**
-     * Détermine le type de fichier (photo ou vidéo)
-     */
-    private function getFileType($file)
+    public function isVideo($filePath): bool
+    {
+        return in_array(strtolower(pathinfo((string) $filePath, PATHINFO_EXTENSION)), ['mp4', 'avi', 'mov', 'wmv'], true);
+    }
+
+    public function removeUploadedFile($index): void
+    {
+        if (isset($this->lien[$index])) {
+            unset($this->lien[$index]);
+            $this->lien = array_values($this->lien);
+        }
+    }
+
+    private function rulesForCreate(): array
+    {
+        return array_merge($this->baseRules(), [
+            'lien' => 'required|array|min:1',
+            'lien.*' => 'file|mimes:jpg,jpeg,png,gif,mp4,avi,mov,wmv|max:10240',
+        ]);
+    }
+
+    private function rulesForUpdate(): array
+    {
+        return array_merge($this->baseRules(), [
+            'lien' => 'nullable|array',
+            'lien.*' => 'file|mimes:jpg,jpeg,png,gif,mp4,avi,mov,wmv|max:10240',
+        ]);
+    }
+
+    private function baseRules(): array
+    {
+        return [
+            'designation' => 'required|string|max:255',
+            'origine_type' => 'required|in:diocese,doyenne,paroisse,autre',
+            'doyenne_id' => $this->origine_type === PhotoVideo::ORIGINE_DOYENNE || $this->origine_type === PhotoVideo::ORIGINE_PAROISSE
+                ? 'required|exists:doyennes,id'
+                : 'nullable',
+            'paroisse_id' => $this->origine_type === PhotoVideo::ORIGINE_PAROISSE
+                ? 'required|exists:paroisses,id'
+                : 'nullable',
+        ];
+    }
+
+    private function payload(?string $filePath = null): array
+    {
+        $doyenneId = null;
+        $paroisseId = null;
+
+        if ($this->origine_type === PhotoVideo::ORIGINE_DOYENNE) {
+            $doyenneId = $this->doyenne_id ?: null;
+        } elseif ($this->origine_type === PhotoVideo::ORIGINE_PAROISSE) {
+            $doyenneId = $this->doyenne_id ?: null;
+            $paroisseId = $this->paroisse_id ?: null;
+        }
+
+        $data = [
+            'designation' => $this->designation,
+            'origine_type' => $this->origine_type,
+            'doyenne_id' => $doyenneId,
+            'paroisse_id' => $paroisseId,
+        ];
+
+        if ($filePath !== null) {
+            $data['liens'] = $filePath;
+        }
+
+        return $data;
+    }
+
+    private function getFileType($file): string
     {
         $mimeType = $file->getMimeType();
-        $imageMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        $videoMimes = ['video/mp4', 'video/avi', 'video/mov', 'video/wmv'];
 
-        if (in_array($mimeType, $imageMimes)) {
+        if (str_starts_with((string) $mimeType, 'image/')) {
             return 'photo';
-        } elseif (in_array($mimeType, $videoMimes)) {
+        }
+
+        if (str_starts_with((string) $mimeType, 'video/')) {
             return 'video';
         }
 
         return 'other';
     }
 
-    /**
-     * Vérifie si un fichier est une image
-     */
-    public function isImage($filePath)
-    {
-        $extension = pathinfo($filePath, PATHINFO_EXTENSION);
-        $imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-        
-        return in_array(strtolower($extension), $imageExtensions);
-    }
-
-    /**
-     * Vérifie si un fichier est une vidéo
-     */
-    public function isVideo($filePath)
-    {
-        $extension = pathinfo($filePath, PATHINFO_EXTENSION);
-        $videoExtensions = ['mp4', 'avi', 'mov', 'wmv'];
-        
-        return in_array(strtolower($extension), $videoExtensions);
-    }
-
-    private function resetForm()
+    private function resetForm(): void
     {
         $this->reset([
-            'photoVideoId', 'designation', 'lien', 
-            'doyenne_id', 'paroisse_id', 'editMode'
+            'photoVideoId',
+            'designation',
+            'lien',
+            'doyenne_id',
+            'paroisse_id',
+            'editMode',
         ]);
+        $this->origine_type = PhotoVideo::ORIGINE_DIOCESE;
+        $this->paroisses = [];
         $this->resetErrorBag();
     }
-
-    /**
-     * Supprime un fichier du tableau d'upload
-     */
-    public function removeUploadedFile($index)
-    {
-        if (isset($this->lien[$index])) {
-            unset($this->lien[$index]);
-            $this->lien = array_values($this->lien); // Réindexer le tableau
-        }
-    }
-      public function updatedDoyenneId($value)
-    {
-        // charger les paroisses associées à la doyenne sélectionnée si nécessaire
-        $this->paroisses = Paroisse::where('doyenne_id', $value)->get();
-    }
-
 }

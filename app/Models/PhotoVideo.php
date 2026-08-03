@@ -6,13 +6,47 @@ use Illuminate\Database\Eloquent\Model;
 
 class PhotoVideo extends Model
 {
-    protected $fillable = ['designation', 'liens', 'doyenne_id', 'paroisse_id'];
+    public const ORIGINE_DIOCESE = 'diocese';
+    public const ORIGINE_DOYENNE = 'doyenne';
+    public const ORIGINE_PAROISSE = 'paroisse';
+    public const ORIGINE_AUTRE = 'autre';
+
+    protected $fillable = [
+        'designation',
+        'liens',
+        'origine_type',
+        'doyenne_id',
+        'paroisse_id',
+    ];
+
+    public static function origineOptions(): array
+    {
+        return [
+            self::ORIGINE_DIOCESE => 'Diocese',
+            self::ORIGINE_DOYENNE => 'Doyenne',
+            self::ORIGINE_PAROISSE => 'Paroisse',
+            self::ORIGINE_AUTRE => 'Autre',
+        ];
+    }
+
     public function doyenne()
     {
         return $this->belongsTo(Doyenne::class);
     }
+
     public function paroisse()
     {
         return $this->belongsTo(Paroisse::class);
+    }
+
+    public function getOrigineLabelAttribute(): string
+    {
+        return match ($this->origine_type) {
+            self::ORIGINE_DOYENNE => $this->doyenne->designation ?? 'Doyenne',
+            self::ORIGINE_PAROISSE => $this->paroisse->designation
+                ?? ($this->doyenne->designation ?? 'Paroisse'),
+            self::ORIGINE_AUTRE => 'Autre',
+            default => 'Diocese',
+        };
     }
 }

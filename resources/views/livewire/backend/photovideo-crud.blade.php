@@ -36,8 +36,8 @@
                                         <th>Désignation</th>
                                         <th>Fichier</th>
                                         <th>Type</th>
-                                        <th>Doyenne</th>
-                                        <th>Paroisse</th>
+                                        <th>Origine</th>
+                                        <th>Détail</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -74,8 +74,20 @@
                                                 <span class="badge bg-secondary">Autre</span>
                                             @endif
                                         </td>
-                                        <td>{{ $item->doyenne->designation ?? 'N/A' }}</td>
-                                        <td>{{ $item->paroisse->designation ?? 'N/A' }}</td>
+                                        <td>
+                                            @php
+                                                $origineBadge = match($item->origine_type) {
+                                                    'doyenne' => 'bg-primary',
+                                                    'paroisse' => 'bg-success',
+                                                    'autre' => 'bg-secondary',
+                                                    default => 'bg-warning text-dark',
+                                                };
+                                            @endphp
+                                            <span class="badge {{ $origineBadge }}">
+                                                {{ $origineOptions[$item->origine_type] ?? 'Diocese' }}
+                                            </span>
+                                        </td>
+                                        <td>{{ $item->origine_label }}</td>
                                         <td>
                                             <div class="btn-group" role="group">
                                                 <button type="button" class="btn btn-sm btn-warning" 
@@ -148,9 +160,23 @@
                             </div>
                             
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="mb-3">
-                                        <label for="doyenne_id" class="form-label">Doyenne</label>
+                                        <label for="origine_type" class="form-label">Origine *</label>
+                                        <select class="form-control" id="origine_type" wire:model.live="origine_type">
+                                            @foreach($origineOptions as $value => $label)
+                                                <option value="{{ $value }}">{{ $label }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('origine_type')
+                                        <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+                                @if(in_array($origine_type, ['doyenne', 'paroisse'], true))
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="doyenne_id" class="form-label">Doyenne *</label>
                                         <select class="form-control" id="doyenne_id" wire:model.live="doyenne_id">
                                             <option value="">Sélectionnez une doyenne</option>
                                             @foreach($doyennes as $doyenne)
@@ -162,9 +188,11 @@
                                         @enderror
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                @endif
+                                @if($origine_type === 'paroisse')
+                                <div class="col-md-4">
                                     <div class="mb-3">
-                                        <label for="paroisse_id" class="form-label">Paroisse</label>
+                                        <label for="paroisse_id" class="form-label">Paroisse *</label>
                                         <select class="form-control" id="paroisse_id" wire:model.live="paroisse_id">
                                             <option value="">Sélectionnez une paroisse</option>
                                             @foreach($paroisses as $paroisse)
@@ -176,7 +204,17 @@
                                         @enderror
                                     </div>
                                 </div>
+                                @endif
                             </div>
+                            @if(in_array($origine_type, ['diocese', 'autre'], true))
+                                <p class="text-muted small mb-3">
+                                    @if($origine_type === 'diocese')
+                                        Media rattache au Diocese de Goma (pas de doyenne/paroisse).
+                                    @else
+                                        Media hors doyenne/paroisse (evenement, formation, autre).
+                                    @endif
+                                </p>
+                            @endif
                             
                             <div class="row">
                                 <div class="col-md-12">
