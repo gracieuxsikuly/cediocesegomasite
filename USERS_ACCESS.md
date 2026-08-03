@@ -68,6 +68,6 @@ Connexion via **email** (pas de username separe).
 - FFmpeg est requis pour compresser/convertir les emissions Radio Maria en `.mp4` lorsque le fichier depasse 40 Mo
 - Les fichiers (images, PDF, TXT, audios) sont stockes directement dans `public/` (plus de lien `storage`) :
   - `public/sliders`, `public/activites`, `public/ressources`
-  - `public/photovideo/photos`, `public/photovideo/videos`
+  - `public/uploads/photovideo/photos`, `public/uploads/photovideo/videos`
   - `public/emissions-radio-maria`, `public/documents-electroniques`
   - `public/rapports/doyennes`, `public/pieces-caisse`, `public/profile-photos`

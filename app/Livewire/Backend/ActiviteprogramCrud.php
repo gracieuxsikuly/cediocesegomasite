@@ -42,18 +42,55 @@ class ActiviteprogramCrud extends Component
         'dateactivite' => 'required|date',
         'emplacement' => 'required|string|max:255',
         'typeactivite' => 'required|string|max:255',
-        'image1' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
-        'image2' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
-        'image3' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+        'image1' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
+        'image2' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
+        'image3' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
         'doyenne_id' => 'nullable|exists:doyennes,id',
         'paroisse_id' => 'nullable|exists:paroisses,id',
         'start_time' => 'nullable|date_format:H:i',
         'end_time' => 'nullable|date_format:H:i|after_or_equal:start_time',
     ];
 
+    protected $messages = [
+        'start_time.date_format' => 'L\'heure de debut doit etre au format HH:MM.',
+        'end_time.date_format' => 'L\'heure de fin doit etre au format HH:MM.',
+        'end_time.after_or_equal' => 'L\'heure de fin doit etre apres ou egale a l\'heure de debut.',
+    ];
+
     public function updatedTitre($value)
     {
         $this->slug = Str::slug($value);
+    }
+
+    public function updatedStartTime($value)
+    {
+        $this->start_time = $this->normalizeTime($value);
+    }
+
+    public function updatedEndTime($value)
+    {
+        $this->end_time = $this->normalizeTime($value);
+    }
+
+    private function normalizeTime($value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('H:i');
+        }
+
+        $value = trim((string) $value);
+
+        if (preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $value)) {
+            [$h, $m] = explode(':', $value);
+
+            return sprintf('%02d:%02d', (int) $h, (int) $m);
+        }
+
+        return $value;
     }
 
     public function render()
@@ -86,6 +123,8 @@ class ActiviteprogramCrud extends Component
 
     public function addActivite()
     {
+        $this->start_time = $this->normalizeTime($this->start_time);
+        $this->end_time = $this->normalizeTime($this->end_time);
         $this->validate();
 
         $data = [
@@ -96,8 +135,8 @@ class ActiviteprogramCrud extends Component
             'typeactivite' => $this->typeactivite,
             'doyenne_id' => $this->doyenne_id ?: null,
             'paroisse_id' => $this->paroisse_id ?: null,
-            'start_time' => $this->start_time,
-            'end_time' => $this->end_time,
+            'start_time' => $this->start_time ?: null,
+            'end_time' => $this->end_time ?: null,
             'slug' => $this->slug ?: Str::slug($this->titre),
         ];
 
@@ -134,8 +173,8 @@ class ActiviteprogramCrud extends Component
         $this->doyenne_id = $activite->doyenne_id ?? '';
         $this->paroisse_id = $activite->paroisse_id ?? '';
         $this->slug = $activite->slug;
-        $this->start_time = $activite->start_time;
-        $this->end_time = $activite->end_time;
+        $this->start_time = $this->normalizeTime($activite->start_time);
+        $this->end_time = $this->normalizeTime($activite->end_time);
         $this->paroisses = $this->doyenne_id
             ? Paroisse::where('doyenne_id', $this->doyenne_id)->get()
             : [];
@@ -146,6 +185,8 @@ class ActiviteprogramCrud extends Component
 
     public function updateActivite()
     {
+        $this->start_time = $this->normalizeTime($this->start_time);
+        $this->end_time = $this->normalizeTime($this->end_time);
         $this->validate();
 
         $activite = Activiteprogramme::findOrFail($this->activiteId);
@@ -159,8 +200,8 @@ class ActiviteprogramCrud extends Component
             'doyenne_id' => $this->doyenne_id ?: null,
             'paroisse_id' => $this->paroisse_id ?: null,
             'slug' => $this->slug ?: Str::slug($this->titre),
-            'start_time' => $this->start_time,
-            'end_time' => $this->end_time,
+            'start_time' => $this->start_time ?: null,
+            'end_time' => $this->end_time ?: null,
         ];
 
         // Gestion des images uploadées

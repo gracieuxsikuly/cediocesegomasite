@@ -68,7 +68,7 @@ class PhotovideoCrud extends Component
         foreach ($this->lien as $file) {
             $fileType = $this->getFileType($file);
             $folder = $fileType === 'video' ? 'videos' : 'photos';
-            $filePath = PublicMedia::store($file, "photovideo/{$folder}");
+            $filePath = PublicMedia::store($file, "uploads/photovideo/{$folder}");
             $uploadedFiles[] = $filePath;
         }
 
@@ -125,7 +125,7 @@ class PhotovideoCrud extends Component
             $file = $this->lien[0];
             $fileType = $this->getFileType($file);
             $folder = $fileType === 'video' ? 'videos' : 'photos';
-            $data['liens'] = PublicMedia::store($file, "photovideo/{$folder}");
+            $data['liens'] = PublicMedia::store($file, "uploads/photovideo/{$folder}");
         }
 
         $photoVideo->update($data);
