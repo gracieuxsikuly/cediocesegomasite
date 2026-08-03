@@ -24,6 +24,7 @@ class User extends Authenticatable
     public const ROLE_SECRETARIAT = 'secretariat';
     public const ROLE_ZELATEUR = 'zelateur';
     public const ROLE_TRESORERIE = 'tresorerie';
+    public const ROLE_GESTIONNAIRE_STOCK = 'gestionnaire_stock';
 
     use HasApiTokens;
 
@@ -97,7 +98,7 @@ class User extends Authenticatable
             'data_management' => [self::ROLE_MANAGER_DONNEES, self::ROLE_USER],
             'messages' => [self::ROLE_MANAGER_DONNEES, self::ROLE_USER],
             'documents' => [self::ROLE_SECRETARIAT],
-            'stock' => [],
+            'stock' => [self::ROLE_GESTIONNAIRE_STOCK],
             'finance' => [self::ROLE_TRESORERIE],
             'users' => [],
             'sliders' => [self::ROLE_ACTIVITES_RESSOURCES],
@@ -117,6 +118,7 @@ class User extends Authenticatable
             self::ROLE_SECRETARIAT => 'Secretariat',
             self::ROLE_ZELATEUR => 'Zelateur',
             self::ROLE_TRESORERIE => 'Tresorerie',
+            self::ROLE_GESTIONNAIRE_STOCK => 'Gestionnaire stock',
         ][$this->role] ?? 'Utilisateur';
     }
 

@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Gestionnaire Donnees', 'email' => 'donnees@example.com', 'role' => User::ROLE_MANAGER_DONNEES],
             ['name' => 'Secretariat', 'email' => 'secretariat@example.com', 'role' => User::ROLE_SECRETARIAT],
             ['name' => 'Zelateur', 'email' => 'zelateur@example.com', 'role' => User::ROLE_ZELATEUR],
+            ['name' => 'Gestionnaire Stock', 'email' => 'stock@example.com', 'role' => User::ROLE_GESTIONNAIRE_STOCK],
             ['name' => 'Tresorerie', 'email' => 'tresorerie@example.com', 'role' => User::ROLE_TRESORERIE],
         ];
 

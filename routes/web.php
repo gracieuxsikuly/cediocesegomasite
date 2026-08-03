@@ -43,10 +43,10 @@ Route::middleware([
     'verified',
 ])->group(function () {
     Route::get('/dashboard', Dashboardpage::class)
-        ->middleware('role:admin,user,activites_ressources,radio_maria,manager_donnees,secretariat,zelateur,tresorerie')
+        ->middleware('role:admin,user,activites_ressources,radio_maria,manager_donnees,secretariat,zelateur,tresorerie,gestionnaire_stock')
         ->name('dashboard');
     Route::get('/admin/profil', ProfileEdit::class)
-        ->middleware('role:admin,user,activites_ressources,radio_maria,manager_donnees,secretariat,zelateur,tresorerie')
+        ->middleware('role:admin,user,activites_ressources,radio_maria,manager_donnees,secretariat,zelateur,tresorerie,gestionnaire_stock')
         ->name('profile.backend');
     Route::get('/admin/utilisateurs', UserCrud::class)
         ->middleware('role:admin,zelateur')
@@ -75,9 +75,10 @@ Route::middleware([
     Route::get('/ressource', RessourceCrud::class)
         ->middleware('role:admin,user,activites_ressources,zelateur')
         ->name('ressource');
-    Route::get('/photovideo', PhotovideoCrud::class)
+    // Ne jamais utiliser /photovideo : conflit avec le dossier physique public/photovideo
+    Route::get('/admin/gestion-medias', PhotovideoCrud::class)
         ->middleware('role:admin,user,activites_ressources,zelateur')
-        ->name('photovideo');        
+        ->name('photovideo');
     Route::get('/niamwezis', NiyaMwezi::class)
        ->middleware('role:admin,user,manager_donnees,zelateur')
        ->name('niamwezis');
@@ -94,12 +95,17 @@ Route::middleware([
             ->middleware('role:admin,secretariat,zelateur')
             ->name('documents.electroniques');
         Route::get('/admin/biens', BienCrud::class)
-            ->middleware('role:admin,zelateur')
+            ->middleware('role:admin,zelateur,gestionnaire_stock')
             ->name('biens');
         Route::get('/admin/caisse', MouvementFinancierCrud::class)
             ->middleware('role:admin,tresorerie,zelateur')
             ->name('caisse');
 });
+
+// Anciennes URLs medias (hors auth) — le dossier public/photovideo masque sinon Laravel
+Route::redirect('/photovideo', '/admin/gestion-medias', 301);
+Route::redirect('/admin/photos-videos', '/admin/gestion-medias', 301);
+
 // frontend routes pour les frontend
 Route::get('/acceuil', Index::class)->name('acceuil');
  Route::get('/apropos-de-nous',AboutLivewire::class)->name('aboutus');

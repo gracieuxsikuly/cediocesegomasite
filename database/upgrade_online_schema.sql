@@ -60,3 +60,32 @@ WHERE NOT EXISTS (
 );
 
 COMMIT;
+
+-- =========================================================
+-- Role Gestionnaire Stock + compte (a executer aussi en ligne)
+-- =========================================================
+ALTER TABLE `users`
+  MODIFY `role` ENUM(
+    'user',
+    'admin',
+    'activites_ressources',
+    'radio_maria',
+    'manager_donnees',
+    'secretariat',
+    'zelateur',
+    'tresorerie',
+    'gestionnaire_stock'
+  ) NOT NULL DEFAULT 'admin';
+
+INSERT INTO `users` (`name`, `email`, `role`, `email_verified_at`, `password`, `created_at`, `updated_at`)
+SELECT
+  'Gestionnaire Stock',
+  'stock@example.com',
+  'gestionnaire_stock',
+  NOW(),
+  '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+  NOW(),
+  NOW()
+WHERE NOT EXISTS (
+  SELECT 1 FROM `users` WHERE `email` = 'stock@example.com'
+);

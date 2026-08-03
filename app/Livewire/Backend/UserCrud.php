@@ -32,6 +32,7 @@ class UserCrud extends Component
             User::ROLE_SECRETARIAT => 'Secretariat',
             User::ROLE_ZELATEUR => 'Zelateur',
             User::ROLE_TRESORERIE => 'Tresorerie',
+            User::ROLE_GESTIONNAIRE_STOCK => 'Gestionnaire stock',
         ];
     }
 
