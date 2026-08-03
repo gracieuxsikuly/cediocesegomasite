@@ -15,7 +15,7 @@
                     <div class="swiper-slide">
                         <div class="hero-slide">
                             <div class="hero-slider-image">
-                                <img src="{{ $slider->image ? asset('storage/' . $slider->image) : asset($slider->default_image) }}" alt="{{ $slider->titre }}">
+                                <img src="{{ $slider->image ? asset($slider->image) : asset($slider->default_image) }}" alt="{{ $slider->titre }}">
                             </div>
                             <div class="container">
                                 <div class="row align-items-center">
@@ -537,7 +537,7 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
                         <div class="sermons-image">
                             <figure>
                                 <a href="#" class="image-anime" data-cursor-text="View">
-                                    <img src="{{ asset('storage/' . $activity->image1) }}" alt="">
+                                    <img src="{{ asset($activity->image1) }}" alt="">
                                 </a>
                             </figure>
                             <!-- Sermons Meta Start -->
@@ -803,7 +803,7 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
                         <!-- PDF Viewer -->
                         @if($fileExtension === 'pdf')
                             <div class="pdf-viewer">
-                                <embed src="{{ asset('storage/' . $resource->file) }}#toolbar=1&navpanes=1" 
+                                <embed src="{{ asset($resource->file) }}#toolbar=1&navpanes=1" 
                                        type="application/pdf" 
                                        width="100%" 
                                        height="500px"
@@ -819,7 +819,7 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
                                     </div>
                                     <div class="flex-grow-1">
                                         <audio controls class="w-100">
-                                            <source src="{{ asset('storage/' . $resource->file) }}" 
+                                            <source src="{{ asset($resource->file) }}" 
                                                     type="audio/{{ $fileExtension }}">
                                             Votre navigateur ne supporte pas la lecture audio.
                                         </audio>
@@ -831,7 +831,7 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
                         @elseif(in_array($fileExtension, ['mp4', 'webm', 'ogg', 'mov', 'avi']))
                             <div class="video-player text-center">
                                 <video controls width="100%" class="rounded" style="max-height: 400px;">
-                                    <source src="{{ asset('storage/' . $resource->file) }}" 
+                                    <source src="{{ asset($resource->file) }}" 
                                             type="video/{{ $fileExtension }}">
                                     Votre navigateur ne supporte pas la lecture vidéo.
                                 </video>
@@ -840,7 +840,7 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
                         <!-- Image Preview -->
                         @elseif(in_array($fileExtension, ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp']))
                             <div class="text-center">
-                                <img src="{{ asset('storage/' . $resource->file) }}" 
+                                <img src="{{ asset($resource->file) }}" 
                                      alt="{{ $resource->title }}" 
                                      class="img-fluid rounded" 
                                      style="max-height: 500px;">
@@ -868,7 +868,7 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
                                 "></i>
                                 {{ $fileName }}
                             </small>
-                            <a href="{{ asset('storage/' . $resource->file) }}" 
+                            <a href="{{ asset($resource->file) }}" 
                                download 
                                class="btn btn-sm btn-outline-primary">
                                 <i class="fas fa-download"></i> Télécharger
@@ -892,7 +892,7 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
                     @if($resource->file)
-                        <a href="{{ asset('storage/' . $resource->file) }}" 
+                        <a href="{{ asset($resource->file) }}" 
                            download 
                            class="btn btn-primary">
                             <i class="fas fa-download"></i> Télécharger

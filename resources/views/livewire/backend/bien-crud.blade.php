@@ -85,7 +85,7 @@
 
                         <div class="table-responsive">
                             <table class="table table-bordered table-striped align-middle">
-                                <thead class="table-light"><tr><th>Bien</th><th>Categorie</th><th>Qt</th><th>Prix unitaire</th><th>Prix total</th><th>Etat</th><th>Proprietaire</th><th>Actions</th></tr></thead>
+                                <thead class="table-light"><tr><th>Bien</th><th>Categorie</th><th>Qt</th><th>Prix unitaire</th><th>Prix total</th><th>Etat</th><th>Proprietaire</th><th>Enregistre par</th><th>Actions</th></tr></thead>
                                 <tbody>
                                     @forelse($biens as $bien)
                                         <tr>
@@ -97,6 +97,14 @@
                                             <td><span class="badge bg-info">{{ str_replace('_', ' ', $bien->etat) }}</span></td>
                                             <td>{{ $bien->proprietaire_label }}</td>
                                             <td>
+                                                @if($bien->creator)
+                                                    <strong>{{ $bien->creator->name }}</strong><br>
+                                                    <small class="text-muted">{{ $bien->creator->roleLabel() }}</small>
+                                                @else
+                                                    N/A
+                                                @endif
+                                            </td>
+                                            <td>
                                                 <div class="btn-group">
                                                     <button class="btn btn-sm btn-warning" wire:click="editBien({{ $bien->id }})"><i class="fas fa-edit"></i></button>
                                                     <button class="btn btn-sm btn-danger" wire:click="deleteBien({{ $bien->id }})"><i class="fas fa-trash"></i></button>
@@ -104,7 +112,7 @@
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="8" class="text-center text-muted">Aucun bien enregistre.</td></tr>
+                                        <tr><td colspan="9" class="text-center text-muted">Aucun bien enregistre.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>

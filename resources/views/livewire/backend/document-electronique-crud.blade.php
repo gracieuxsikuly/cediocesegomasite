@@ -66,7 +66,7 @@
                                             <td>{{ optional($document->date_document)->format('d/m/Y') ?? 'N/A' }}</td>
                                             <td>{{ Str::limit($document->motif, 60) }}</td>
                                             <td>
-                                                <a href="{{ asset('storage/' . $document->fichier) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <a href="{{ asset($document->fichier) }}" target="_blank" class="btn btn-sm btn-outline-primary">
                                                     <i class="fas fa-download"></i> Telecharger
                                                 </a>
                                             </td>

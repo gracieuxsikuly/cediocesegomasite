@@ -62,7 +62,7 @@
                                         <td style="min-width: 220px;">
                                             @if($emission->fichier_audio)
                                                 <audio controls class="w-100">
-                                                    <source src="{{ asset('storage/' . $emission->fichier_audio) }}">
+                                                    <source src="{{ asset($emission->fichier_audio) }}">
                                                     Votre navigateur ne supporte pas la lecture audio.
                                                 </audio>
                                             @else
@@ -182,7 +182,8 @@
                                 <div class="col-md-12">
                                     <div class="mb-3">
                                         <label for="fichier_audio" class="form-label">Fichier audio {{ $editMode ? '' : '*' }}</label>
-                                        <input type="file" class="form-control" id="fichier_audio" wire:model.live="fichier_audio" accept="audio/*">
+                                        <input type="file" class="form-control" id="fichier_audio" wire:model.live="fichier_audio" accept="audio/*,video/mp4,.mp4">
+                                        <small class="text-muted d-block">Si le fichier depasse 40 Mo, il est automatiquement compresse (~70%) et converti en .mp4 via FFmpeg.</small>
                                         @error('fichier_audio') <span class="text-danger">{{ $message }}</span> @enderror
                                         @if($fichier_audio)
                                             <small class="text-muted">Fichier selectionne: {{ $fichier_audio->getClientOriginalName() }}</small>

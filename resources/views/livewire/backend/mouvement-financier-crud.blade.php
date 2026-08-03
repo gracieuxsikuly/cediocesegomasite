@@ -30,7 +30,7 @@
 
                 <div class="table-responsive">
                     <table class="table table-bordered table-striped align-middle">
-                        <thead class="table-light"><tr><th>Date</th><th>Operation</th><th>Type</th><th>Montant</th><th>Mode</th><th>Reference</th><th>Piece</th><th>Actions</th></tr></thead>
+                        <thead class="table-light"><tr><th>Date</th><th>Operation</th><th>Type</th><th>Montant</th><th>Mode</th><th>Reference</th><th>Piece</th><th>Enregistre par</th><th>Actions</th></tr></thead>
                         <tbody>
                             @forelse($mouvements as $mouvement)
                                 <tr>
@@ -40,11 +40,19 @@
                                     <td>{{ number_format($mouvement->montant, 2, ',', ' ') }}</td>
                                     <td>{{ str_replace('_', ' ', $mouvement->mode_paiement) }}</td>
                                     <td>{{ $mouvement->reference ?? 'N/A' }}</td>
-                                    <td>@if($mouvement->piece_jointe)<a href="{{ asset('storage/' . $mouvement->piece_jointe) }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fas fa-download"></i></a>@else N/A @endif</td>
+                                    <td>@if($mouvement->piece_jointe)<a href="{{ asset($mouvement->piece_jointe) }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fas fa-download"></i></a>@else N/A @endif</td>
+                                    <td>
+                                        @if($mouvement->creator)
+                                            <strong>{{ $mouvement->creator->name }}</strong><br>
+                                            <small class="text-muted">{{ $mouvement->creator->roleLabel() }}</small>
+                                        @else
+                                            N/A
+                                        @endif
+                                    </td>
                                     <td><div class="btn-group"><button class="btn btn-sm btn-warning" wire:click="editMouvement({{ $mouvement->id }})"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-danger" wire:click="deleteMouvement({{ $mouvement->id }})"><i class="fas fa-trash"></i></button></div></td>
                                 </tr>
                             @empty
-                                <tr><td colspan="8" class="text-center text-muted">Aucune operation de caisse.</td></tr>
+                                <tr><td colspan="9" class="text-center text-muted">Aucune operation de caisse.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

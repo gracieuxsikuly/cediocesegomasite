@@ -52,7 +52,7 @@
                                 @if($doyenne->contact)
                                     <p class="mb-2"><i class="fa-solid fa-phone"></i> {{ $doyenne->contact }}</p>
                                 @endif
-                                <p class="mb-3"><i class="fa-solid fa-people-group"></i> {{ number_format((int) $doyenne->nombreaproximatifmembre, 0, ',', ' ') }} membres approximatifs</p>
+                                <p class="mb-3"><i class="fa-solid fa-people-group"></i> {{ number_format((int) $doyenne->total_membres, 0, ',', ' ') }} membres</p>
                                 <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
                                     <span class="badge bg-light text-dark px-3 py-2">
                                         {{ $doyenne->paroisses_count }} paroisse(s) rattachee(s)

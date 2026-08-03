@@ -20,6 +20,7 @@ class Bien extends Model
         'paroisse_id',
         'date_acquisition',
         'valeur_estimee',
+        'created_by',
     ];
 
     protected $casts = [
@@ -41,6 +42,11 @@ class Bien extends Model
     public function paroisse()
     {
         return $this->belongsTo(Paroisse::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function getProprietaireLabelAttribute(): string

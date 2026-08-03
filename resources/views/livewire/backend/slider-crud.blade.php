@@ -22,7 +22,7 @@
                         <tbody>
                             @forelse($sliders as $slider)
                                 <tr>
-                                    <td><img src="{{ asset('storage/' . $slider->image) }}" alt="{{ $slider->titre }}" width="120" class="rounded"></td>
+                                    <td><img src="{{ asset($slider->image) }}" alt="{{ $slider->titre }}" width="120" class="rounded"></td>
                                     <td><strong>{{ $slider->titre }}</strong><br><small>{{ $slider->sous_titre }}</small><br><span>{{ Str::limit($slider->description, 80) }}</span></td>
                                     <td>{{ $slider->ordre }}</td>
                                     <td><span class="badge bg-{{ $slider->statut === 'actif' ? 'success' : 'secondary' }}">{{ $slider->statut }}</span></td>

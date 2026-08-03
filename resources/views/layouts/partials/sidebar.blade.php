@@ -56,7 +56,7 @@
 
     <li>
         <a href="{{ route('paroisse') }}" class="waves-effect">
-          <i class="bx bx-church"></i>
+            <i class="mdi mdi-church"></i>
             <span key="t-chat">Paroisses</span>
         </a>
     </li>
@@ -70,7 +70,7 @@
 
     <li>
         <a href="{{ route('niamwezis') }}" class="waves-effect">
-            <i class="bx bx-calendar-star"></i>
+            <i class="mdi mdi-hand-heart"></i>
             <span key="t-chat">Niya ya mwezi</span>
         </a>
     </li>

@@ -42,9 +42,9 @@
                    <div class="col-lg-4 col-6">
                     <!-- image gallery start -->
                     <div class="photo-gallery wow fadeInUp" data-cursor-text="View">
-                        <a href="{{ asset('storage/' . $gallerie->liens) }}">
+                        <a href="{{ asset($gallerie->liens) }}">
                             <figure class="image-anime">
-								<img src="{{ asset('storage/' . $gallerie->liens) }}" alt="{{ $gallerie->designation ?? 'Photo de la galerie' }}">
+								<img src="{{ asset($gallerie->liens) }}" alt="{{ $gallerie->designation ?? 'Photo de la galerie' }}">
                             </figure>
                         </a>
 						@include('partials.social-share-buttons', [

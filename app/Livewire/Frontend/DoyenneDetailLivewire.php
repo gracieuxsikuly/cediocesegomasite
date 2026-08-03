@@ -15,6 +15,23 @@ class DoyenneDetailLivewire extends Component
         $this->doyenne = $doyenne->load([
             'paroisses' => fn ($query) => $query->orderBy('designation'),
         ])->loadCount('paroisses');
+
+        $this->doyenne->setAttribute(
+            'paroisses_sum_count_croisillons',
+            $this->doyenne->paroisses->sum('count_croisillons')
+        );
+        $this->doyenne->setAttribute(
+            'paroisses_sum_count_feunouveau',
+            $this->doyenne->paroisses->sum('count_feunouveau')
+        );
+        $this->doyenne->setAttribute(
+            'paroisses_sum_count_cadets',
+            $this->doyenne->paroisses->sum('count_cadets')
+        );
+        $this->doyenne->setAttribute(
+            'paroisses_sum_count_equap',
+            $this->doyenne->paroisses->sum('count_equap')
+        );
     }
 
     public function render()

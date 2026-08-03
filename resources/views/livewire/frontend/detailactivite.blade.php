@@ -29,7 +29,7 @@
                     <div class="sermons-item wow fadeInUp">
                         <div class="sermons-image">
                             <figure>
-                                <img src="{{ $activity->image1 ? asset('storage/' . $activity->image1) : asset('asset_frontend/images/post-1.png') }}" alt="{{ $activity->titre }}">
+                                <img src="{{ $activity->image1 ? asset($activity->image1) : asset('asset_frontend/images/post-1.png') }}" alt="{{ $activity->titre }}">
                             </figure>
                             @if($activity->dateactivite)
                                 @php
@@ -76,12 +76,12 @@
                                         <div class="activity-extra-gallery">
                                             @if($actImg2)
                                                 <figure class="activity-extra-image mb-3">
-                                                    <img src="{{ asset('storage/' . $actImg2) }}" alt="{{ $activity->titre }}">
+                                                    <img src="{{ asset($actImg2) }}" alt="{{ $activity->titre }}">
                                                 </figure>
                                             @endif
                                             @if($actImg3)
                                                 <figure class="activity-extra-image mb-3">
-                                                    <img src="{{ asset('storage/' . $actImg3) }}" alt="{{ $activity->titre }}">
+                                                    <img src="{{ asset($actImg3) }}" alt="{{ $activity->titre }}">
                                                 </figure>
                                             @endif
                                         </div>

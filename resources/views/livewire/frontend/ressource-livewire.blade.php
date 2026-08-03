@@ -111,7 +111,7 @@
 
                                         @if($fileExtension === 'pdf')
                                             <div class="pdf-viewer">
-                                                <embed src="{{ asset('storage/' . $resource->file) }}#toolbar=1&navpanes=1"
+                                                <embed src="{{ asset($resource->file) }}#toolbar=1&navpanes=1"
                                                     type="application/pdf"
                                                     width="100%"
                                                     height="500px"
@@ -125,7 +125,7 @@
                                                     </div>
                                                     <div class="flex-grow-1">
                                                         <audio controls class="w-100">
-                                                            <source src="{{ asset('storage/' . $resource->file) }}"
+                                                            <source src="{{ asset($resource->file) }}"
                                                                 type="audio/{{ $fileExtension }}">
                                                             Votre navigateur ne supporte pas la lecture audio.
                                                         </audio>
@@ -135,14 +135,14 @@
                                         @elseif(in_array($fileExtension, ['mp4', 'webm', 'ogg', 'mov', 'avi']))
                                             <div class="video-player text-center">
                                                 <video controls width="100%" class="rounded" style="max-height: 400px;">
-                                                    <source src="{{ asset('storage/' . $resource->file) }}"
+                                                    <source src="{{ asset($resource->file) }}"
                                                         type="video/{{ $fileExtension }}">
                                                     Votre navigateur ne supporte pas la lecture vidéo.
                                                 </video>
                                             </div>
                                         @elseif(in_array($fileExtension, ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp']))
                                             <div class="text-center">
-                                                <img src="{{ asset('storage/' . $resource->file) }}"
+                                                <img src="{{ asset($resource->file) }}"
                                                     alt="{{ $resource->titre }}"
                                                     class="img-fluid rounded"
                                                     style="max-height: 500px;">
@@ -167,7 +167,7 @@
                                                 "></i>
                                                 {{ $fileName }}
                                             </small>
-                                            <a href="{{ asset('storage/' . $resource->file) }}"
+                                            <a href="{{ asset($resource->file) }}"
                                                 download
                                                 class="btn btn-sm btn-outline-primary">
                                                 <i class="fas fa-download"></i> Télécharger
@@ -182,7 +182,7 @@
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
                                     @if($resource->file)
-                                        <a href="{{ asset('storage/' . $resource->file) }}"
+                                        <a href="{{ asset($resource->file) }}"
                                             download
                                             class="btn btn-primary">
                                             <i class="fas fa-download"></i> Télécharger

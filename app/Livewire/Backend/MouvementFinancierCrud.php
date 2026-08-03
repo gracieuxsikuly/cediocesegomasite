@@ -3,7 +3,7 @@
 namespace App\Livewire\Backend;
 
 use App\Models\MouvementFinancier;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicMedia;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -122,10 +122,7 @@ class MouvementFinancierCrud extends Component
         $data = $this->payload();
 
         if ($this->piece_jointe) {
-            if ($mouvement->piece_jointe && Storage::disk('public')->exists($mouvement->piece_jointe)) {
-                Storage::disk('public')->delete($mouvement->piece_jointe);
-            }
-
+            PublicMedia::delete($mouvement->piece_jointe);
             $data['piece_jointe'] = $this->storePieceJointe();
         }
 
@@ -153,9 +150,7 @@ class MouvementFinancierCrud extends Component
             return;
         }
 
-        if ($mouvement->piece_jointe && Storage::disk('public')->exists($mouvement->piece_jointe)) {
-            Storage::disk('public')->delete($mouvement->piece_jointe);
-        }
+        PublicMedia::delete($mouvement->piece_jointe);
 
         $mouvement->delete();
         LivewireAlert::title('Succes')->text('Operation supprimee avec succes')->success()->timer(5000)->show();
@@ -176,9 +171,7 @@ class MouvementFinancierCrud extends Component
 
     private function storePieceJointe(): string
     {
-        $fileName = time().'_'.$this->piece_jointe->getClientOriginalName();
-
-        return $this->piece_jointe->storeAs('pieces-caisse', $fileName, 'public');
+        return PublicMedia::store($this->piece_jointe, 'pieces-caisse');
     }
 
     private function resetForm(): void

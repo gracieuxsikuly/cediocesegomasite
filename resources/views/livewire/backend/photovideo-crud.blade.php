@@ -49,7 +49,7 @@
                                         <td>
                                             @if($item->liens)
                                                 @if($this->isImage($item->liens))
-                                                    <img src="{{ asset('storage/' . $item->liens) }}" 
+                                                    <img src="{{ asset($item->liens) }}" 
                                                          alt="{{ $item->designation }}" 
                                                          style="width: 80px; height: 60px; object-fit: cover; cursor: pointer;"
                                                          data-bs-toggle="modal" 
@@ -57,7 +57,7 @@
                                                          onclick="document.getElementById('modalImage').src = this.src">
                                                 @elseif($this->isVideo($item->liens))
                                                     <video width="80" height="60" controls style="object-fit: cover;">
-                                                        <source src="{{ Storage::disk('public')->url($item->liens) }}" type="video/mp4">
+                                                        <source src="{{ asset($item->liens) }}" type="video/mp4">
                                                         Votre navigateur ne supporte pas la lecture vidéo.
                                                     </video>
                                                 @endif

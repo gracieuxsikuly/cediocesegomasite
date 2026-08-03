@@ -38,7 +38,11 @@
                                         <th>Désignation</th>
                                         <th>Localisation</th>
                                         <th>Responsable</th>
-                                        <th>Nombre approximatif de membres</th>
+                                        <th>Croisillons</th>
+                                        <th>Feu Nouveau</th>
+                                        <th>Cadets</th>
+                                        <th>EQUAP</th>
+                                        <th>Total</th>
                                         <th>Fonction</th>
                                         <th>Contact</th>
                                         {{-- <th>Status</th> --}}
@@ -52,7 +56,11 @@
                                         <td>{{ $doyenne->designation }}</td>
                                         <td>{{ $doyenne->localisation }}</td>
                                         <td>{{ $doyenne->responsable }}</td>
-                                        <td>{{ $doyenne->nombreaproximatifmembre }}</td>
+                                        <td>{{ $doyenne->count_croisillons }}</td>
+                                        <td>{{ $doyenne->count_feunouveau }}</td>
+                                        <td>{{ $doyenne->count_cadets }}</td>
+                                        <td>{{ $doyenne->count_equap }}</td>
+                                        <td><strong>{{ $doyenne->total_membres }}</strong></td>
                                         <td>{{ $doyenne->fonction }}</td>
                                         <td>{{ $doyenne->contact }}</td>
                                         <td>
@@ -132,24 +140,18 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="nombreaproximatifmembre" class="form-label">Nombre approximatif de
-                                            membres</label>
-                                        <input type="number" class="form-control" id="nombreaproximatifmembre"
-                                            wire:model.live="nombreaproximatifmembre"
-                                            placeholder="Entrez le nombre approximatif de membres">
-                                        @error('nombreaproximatifmembre')
-                                        <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="mb-3">
                                         <label for="responsable" class="form-label">Responsable</label>
                                         <input type="text" class="form-control" id="responsable"
                                             wire:model.live="responsable" placeholder="Entrez le nom du responsable">
                                         @error('responsable')
                                         <span class="text-danger">{{ $message }}</span>
                                         @enderror
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="alert alert-info py-2">
+                                        Les effectifs (Croisillons, Feu Nouveau, Cadets, EQUAP) sont calcules automatiquement
+                                        a partir des paroisses rattachees.
                                     </div>
                                 </div>
                             </div>

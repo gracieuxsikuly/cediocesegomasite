@@ -5,7 +5,7 @@ namespace App\Livewire\Backend;
 use App\Models\DocumentElectronique;
 use App\Models\Doyenne;
 use App\Models\Paroisse;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicMedia;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -130,10 +130,7 @@ class DocumentElectroniqueCrud extends Component
         $data = $this->payload();
 
         if ($this->fichier) {
-            if ($document->fichier && Storage::disk('public')->exists($document->fichier)) {
-                Storage::disk('public')->delete($document->fichier);
-            }
-
+            PublicMedia::delete($document->fichier);
             $data['fichier'] = $this->storeDocument();
         }
 
@@ -161,9 +158,7 @@ class DocumentElectroniqueCrud extends Component
             return;
         }
 
-        if ($document->fichier && Storage::disk('public')->exists($document->fichier)) {
-            Storage::disk('public')->delete($document->fichier);
-        }
+        PublicMedia::delete($document->fichier);
 
         $document->delete();
         LivewireAlert::title('Succes')->text('Document supprime avec succes')->success()->timer(5000)->show();
@@ -195,9 +190,7 @@ class DocumentElectroniqueCrud extends Component
 
     private function storeDocument(): string
     {
-        $fileName = time().'_'.$this->fichier->getClientOriginalName();
-
-        return $this->fichier->storeAs('documents-electroniques', $fileName, 'public');
+        return PublicMedia::store($this->fichier, 'documents-electroniques');
     }
 
     private function resetForm(): void

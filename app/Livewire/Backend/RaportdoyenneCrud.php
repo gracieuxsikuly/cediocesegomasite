@@ -7,7 +7,7 @@ use Livewire\WithPagination;
 use App\Models\Rapportdoyenne;
 use App\Models\Doyenne;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicMedia;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 
 class RaportdoyenneCrud extends Component
@@ -74,9 +74,7 @@ class RaportdoyenneCrud extends Component
 
         // Gestion du fichier uploadé
         if ($this->lienfichier) {
-            $fileName = time() . '_' . $this->lienfichier->getClientOriginalName();
-            $filePath = $this->lienfichier->storeAs('rapports/doyennes', $fileName, 'public');
-            $data['lienfichier'] = $filePath;
+            $data['lienfichier'] = PublicMedia::store($this->lienfichier, 'rapports/doyennes');
         }
 
         Rapportdoyenne::create($data);
@@ -117,14 +115,8 @@ class RaportdoyenneCrud extends Component
 
         // Gestion du fichier uploadé
         if ($this->lienfichier) {
-            // Supprimer l'ancien fichier
-            if ($raport->lienfichier && Storage::disk('public')->exists($raport->lienfichier)) {
-                Storage::disk('public')->delete($raport->lienfichier);
-            }
-
-            $fileName = time() . '_' . $this->lienfichier->getClientOriginalName();
-            $filePath = $this->lienfichier->storeAs('rapports/doyennes', $fileName, 'public');
-            $data['lienfichier'] = $filePath;
+            PublicMedia::delete($raport->lienfichier);
+            $data['lienfichier'] = PublicMedia::store($this->lienfichier, 'rapports/doyennes');
         }
 
         $raport->update($data);
@@ -150,10 +142,7 @@ public function deleteItem($data)
      $raport = Rapportdoyenne::find($itemId);
         
         if ($raport) {
-            // Supprimer le fichier associé
-            if ($raport->lienfichier && Storage::disk('public')->exists($raport->lienfichier)) {
-                Storage::disk('public')->delete($raport->lienfichier);
-            }
+            PublicMedia::delete($raport->lienfichier);
             
             $raport->delete();
              LivewireAlert::title('Success')
@@ -168,9 +157,10 @@ public function deleteItem($data)
     public function downloadFile($id)
     {
         $raport = Rapportdoyenne::findOrFail($id);
-        
-        if ($raport->lienfichier && Storage::disk('public')->exists($raport->lienfichier)) {
-            return Storage::disk('public')->download($raport->lienfichier);
+        $download = PublicMedia::download($raport->lienfichier);
+
+        if ($download) {
+            return $download;
         }
         
         session()->flash('error', 'Fichier non trouvé.');

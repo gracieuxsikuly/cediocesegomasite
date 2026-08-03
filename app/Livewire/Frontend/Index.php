@@ -6,8 +6,9 @@ use Livewire\Component;
 use App\Models\Niamwezi;
 use App\Models\Activiteprogramme;
 use App\Models\Ressource;
-use App\Models\Countmember;
+use App\Models\Paroisse;
 use App\Models\Slider;
+use App\Services\NiamweziActivationService;
 class Index extends Component
 {
     public $mois;
@@ -21,7 +22,9 @@ class Index extends Component
     
 public function mount()
     {
-        $niaye = Niamwezi::where('statut','actif')->first();
+        $niaye = NiamweziActivationService::activateForCurrentMonth()
+            ?? Niamwezi::where('statut', 'actif')->first();
+
         if ($niaye) {
             $this->mois = $niaye->mois;
             $this->designation = $niaye->designation;
@@ -29,13 +32,11 @@ public function mount()
             $this->mois = "Aucune Niya pour ce mois";
             $this->designation = "";
         }
-        $count_ = Countmember::where('annee',date('Y'))->first();
-        if ($count_) {
-            $this->count_croisions = $count_->count_croisillons;
-            $this->count_feunouveau = $count_->count_feunouveau;
-            $this->count_cadets = $count_->count_cadets;
-            $this->count_equaps = $count_->count_equap;
-        }
+
+        $this->count_croisions = (int) Paroisse::sum('count_croisillons');
+        $this->count_feunouveau = (int) Paroisse::sum('count_feunouveau');
+        $this->count_cadets = (int) Paroisse::sum('count_cadets');
+        $this->count_equaps = (int) Paroisse::sum('count_equap');
         $this->total_ce = $this->count_croisions + $this->count_feunouveau + $this->count_cadets + $this->count_equaps;
     }
     public function render()

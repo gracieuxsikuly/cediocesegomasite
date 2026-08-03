@@ -8,7 +8,7 @@ use App\Models\Activiteprogramme;
 use App\Models\Doyenne;
 use App\Models\Paroisse;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicMedia;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Illuminate\Support\Str;
 
@@ -103,21 +103,15 @@ class ActiviteprogramCrud extends Component
 
         // Gestion des images uploadées
         if ($this->image1) {
-            $fileName = time() . '_1_' . $this->image1->getClientOriginalName();
-            $filePath = $this->image1->storeAs('activites', $fileName, 'public');
-            $data['image1'] = $filePath;
+            $data['image1'] = PublicMedia::store($this->image1, 'activites');
         }
 
         if ($this->image2) {
-            $fileName = time() . '_2_' . $this->image2->getClientOriginalName();
-            $filePath = $this->image2->storeAs('activites', $fileName, 'public');
-            $data['image2'] = $filePath;
+            $data['image2'] = PublicMedia::store($this->image2, 'activites');
         }
 
         if ($this->image3) {
-            $fileName = time() . '_3_' . $this->image3->getClientOriginalName();
-            $filePath = $this->image3->storeAs('activites', $fileName, 'public');
-            $data['image3'] = $filePath;
+            $data['image3'] = PublicMedia::store($this->image3, 'activites');
         }
 
         Activiteprogramme::create($data);
@@ -174,14 +168,8 @@ class ActiviteprogramCrud extends Component
         
         foreach ($images as $imageField) {
             if ($this->$imageField) {
-                // Supprimer l'ancienne image
-                if ($activite->$imageField && Storage::disk('public')->exists($activite->$imageField)) {
-                    Storage::disk('public')->delete($activite->$imageField);
-                }
-
-                $fileName = time() . '_' . substr($imageField, -1) . '_' . $this->$imageField->getClientOriginalName();
-                $filePath = $this->$imageField->storeAs('activites', $fileName, 'public');
-                $data[$imageField] = $filePath;
+                PublicMedia::delete($activite->$imageField);
+                $data[$imageField] = PublicMedia::store($this->$imageField, 'activites');
             }
         }
 
@@ -210,9 +198,7 @@ class ActiviteprogramCrud extends Component
             // Supprimer les images associées
             $images = ['image1', 'image2', 'image3'];
             foreach ($images as $imageField) {
-                if ($activite->$imageField && Storage::disk('public')->exists($activite->$imageField)) {
-                    Storage::disk('public')->delete($activite->$imageField);
-                }
+                PublicMedia::delete($activite->$imageField);
             }
             
             $activite->delete();
@@ -238,11 +224,7 @@ class ActiviteprogramCrud extends Component
 
     public function viewImage($imagePath)
     {
-        if ($imagePath && Storage::disk('public')->exists($imagePath)) {
-            return Storage::disk('public')->url($imagePath);
-        }
-        
-        return null;
+        return PublicMedia::url($imagePath);
     }
 
     private function resetForm()

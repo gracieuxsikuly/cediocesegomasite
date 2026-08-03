@@ -38,13 +38,22 @@ class NiyaMwezi extends Component
         $this->validate();
         $nia = Niamwezimodel::create([
             'designation' => $this->designation,
-            'mois' => $this->mois
+            'mois' => $this->mois,
+            'statut' => $this->mois === \App\Services\NiamweziActivationService::currentMonthLabel()
+                ? 'actif'
+                : 'inactif',
         ]);
-        
-        if($nia){
+
+        if ($nia) {
+            if ($nia->statut === 'actif') {
+                Niamwezimodel::query()
+                    ->where('id', '!=', $nia->id)
+                    ->where('statut', 'actif')
+                    ->update(['statut' => 'inactif']);
+            }
+
             $this->successMessage = 'Enregistrement effectué avec succès';
             $this->resetInputFields();
-            // $this->dispatch('niamweziAdded');
         }
     }
 
@@ -90,10 +99,15 @@ class NiyaMwezi extends Component
     public function changeStatus($id)
     {
         $nia = Niamwezimodel::find($id);
-        if($nia) {
-            $nia->statut = $nia->statut == 'actif' ? 'inactif' : 'actif';
+        if ($nia) {
+            if ($nia->statut === 'actif') {
+                $nia->statut = 'inactif';
+            } else {
+                Niamwezimodel::query()->where('statut', 'actif')->update(['statut' => 'inactif']);
+                $nia->statut = 'actif';
+            }
             $nia->save();
-            
+
             $this->successMessage = 'Statut modifié avec succès';
         }
     }

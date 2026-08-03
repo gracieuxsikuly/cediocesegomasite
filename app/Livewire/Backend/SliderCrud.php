@@ -3,7 +3,7 @@
 namespace App\Livewire\Backend;
 
 use App\Models\Slider;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicMedia;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -92,9 +92,7 @@ class SliderCrud extends Component
         $data = $this->payload();
 
         if ($this->image) {
-            if ($slider->image && Storage::disk('public')->exists($slider->image)) {
-                Storage::disk('public')->delete($slider->image);
-            }
+            PublicMedia::delete($slider->image);
             $data['image'] = $this->storeImage();
         }
 
@@ -121,9 +119,7 @@ class SliderCrud extends Component
             return;
         }
 
-        if ($slider->image && Storage::disk('public')->exists($slider->image)) {
-            Storage::disk('public')->delete($slider->image);
-        }
+        PublicMedia::delete($slider->image);
 
         $slider->delete();
         LivewireAlert::title('Succes')->text('Slider supprime avec succes')->success()->timer(5000)->show();
@@ -146,9 +142,7 @@ class SliderCrud extends Component
 
     private function storeImage(): string
     {
-        $fileName = time().'_'.$this->image->getClientOriginalName();
-
-        return $this->image->storeAs('sliders', $fileName, 'public');
+        return PublicMedia::store($this->image, 'sliders');
     }
 
     private function resetForm(): void

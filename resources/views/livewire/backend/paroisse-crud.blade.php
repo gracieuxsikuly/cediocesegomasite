@@ -33,19 +33,19 @@
                         <div class="table-responsive">
                             <table class="table table-responsive table-bordered table-striped align-middle">
                                 <thead class="table-light">
-                                    {{-- protected $fillable = ['designation', 'localisation', 'longitude', 'latitude', 'responsable', 'fonction', 
-    'contact', 'nombreaproximatifmembre', 'doyenne_id']; --}}
                                     <tr>
                                         <th>ID</th>
                                         <th>Désignation</th>
                                         <th>Localisation</th>
-                                        <th>Longitude</th>
-                                        <th>Latitude</th>
-                                        <th>Nombre approximatif de membres</th>
-                                         <th>Responsable</th>
+                                        <th>Croisillons</th>
+                                        <th>Feu Nouveau</th>
+                                        <th>Cadets</th>
+                                        <th>EQUAP</th>
+                                        <th>Total</th>
+                                        <th>Responsable</th>
                                         <th>Fonction</th>
                                         <th>Contact</th>
-                                         <th>Doyenne</th>
+                                        <th>Doyenne</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -55,9 +55,11 @@
                                         <td>{{ $paroisse->id }}</td>
                                         <td>{{ $paroisse->designation }}</td>
                                         <td>{{ $paroisse->localisation }}</td>
-                                        <td>{{ $paroisse->longitude }}</td>
-                                        <td>{{ $paroisse->latitude }}</td>
-                                        <td>{{ $paroisse->nombreaproximatifmembre }}</td>
+                                        <td>{{ $paroisse->count_croisillons }}</td>
+                                        <td>{{ $paroisse->count_feunouveau }}</td>
+                                        <td>{{ $paroisse->count_cadets }}</td>
+                                        <td>{{ $paroisse->count_equap }}</td>
+                                        <td><strong>{{ $paroisse->total_membres }}</strong></td>
                                         <td>{{ $paroisse->responsable }}</td>
                                         <td>{{ $paroisse->fonction }}</td>
                                         <td>{{ $paroisse->contact }}</td>
@@ -158,18 +160,49 @@
                             </div>
 
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-3">
                                     <div class="mb-3">
-                                        <label for="nombreaproximatifmembre" class="form-label">Nombre approximatif de
-                                            membres</label>
-                                        <input type="number" class="form-control" id="nombreaproximatifmembre"
-                                            wire:model.live="nombreaproximatifmembre"
-                                            placeholder="Entrez le nombre approximatif de membres">
-                                        @error('nombreaproximatifmembre')
+                                        <label for="count_croisillons" class="form-label">Croisillons</label>
+                                        <input type="number" min="0" class="form-control" id="count_croisillons"
+                                            wire:model.live="count_croisillons" placeholder="0">
+                                        @error('count_croisillons')
                                         <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
                                 </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="count_feunouveau" class="form-label">Feu Nouveau</label>
+                                        <input type="number" min="0" class="form-control" id="count_feunouveau"
+                                            wire:model.live="count_feunouveau" placeholder="0">
+                                        @error('count_feunouveau')
+                                        <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="count_cadets" class="form-label">Cadets</label>
+                                        <input type="number" min="0" class="form-control" id="count_cadets"
+                                            wire:model.live="count_cadets" placeholder="0">
+                                        @error('count_cadets')
+                                        <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="count_equap" class="form-label">EQUAP</label>
+                                        <input type="number" min="0" class="form-control" id="count_equap"
+                                            wire:model.live="count_equap" placeholder="0">
+                                        @error('count_equap')
+                                        <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label for="responsable" class="form-label">Responsable (optionnel)</label>

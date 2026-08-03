@@ -7,7 +7,7 @@ use Livewire\WithPagination;
 use App\Models\Ressource;
 use Livewire\WithFileUploads;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicMedia;
 
 class RessourceCrud extends Component
 {
@@ -64,8 +64,7 @@ class RessourceCrud extends Component
         $this->validate();
  // Gestion du fichier uploadé
         if ($this->lienfichier) {
-            $fileName = time() . '_' . $this->lienfichier->getClientOriginalName();
-            $filePath = $this->lienfichier->storeAs('ressources', $fileName, 'public');
+            $filePath = PublicMedia::store($this->lienfichier, 'ressources');
         }
         Ressource::create([
             'titre' => $this->titre,
@@ -105,14 +104,10 @@ class RessourceCrud extends Component
         ]);
         // Gestion du fichier uploadé
         if ($this->lienfichier) {
-            // Supprimer l'ancien fichier
-            if ($ressource->file && Storage::disk('public')->exists($ressource->file)) {
-                Storage::disk('public')->delete($ressource->file);
-            }
-            $fileName = time() . '_' . $this->lienfichier->getClientOriginalName();
-            $filePath = $this->lienfichier->storeAs('ressources', $fileName, 'public');
-            $data['file'] = $filePath;
-            $ressource->update($data);
+            PublicMedia::delete($ressource->file);
+            $ressource->update([
+                'file' => PublicMedia::store($this->lienfichier, 'ressources'),
+            ]);
         }
 
         $this->resetForm();
@@ -135,10 +130,7 @@ public function deleteItem($data)
      $ressource = Ressource::find($itemId);
 
         if ($ressource) {
-            // Supprimer le fichier associé
-            if ($ressource->lienfichier && Storage::disk('public')->exists($ressource->lienfichier)) {
-                Storage::disk('public')->delete($ressource->lienfichier);
-            }
+            PublicMedia::delete($ressource->file);
 
             $ressource->delete();
              LivewireAlert::title('Success')

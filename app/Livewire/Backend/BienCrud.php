@@ -59,7 +59,7 @@ class BienCrud extends Component
 
     public function render()
     {
-        $query = Bien::with(['categorie', 'doyenne', 'paroisse']);
+        $query = Bien::with(['categorie', 'doyenne', 'paroisse', 'creator']);
 
         if ($this->searchTerm) {
             $query->where(function ($subQuery) {
@@ -200,7 +200,7 @@ class BienCrud extends Component
 
     private function payload(): array
     {
-        return [
+        $data = [
             'categorie_bien_id' => $this->categorie_bien_id,
             'designation' => $this->designation,
             'reference' => $this->reference,
@@ -215,6 +215,12 @@ class BienCrud extends Component
             'date_acquisition' => $this->date_acquisition ?: null,
             'valeur_estimee' => $this->prix_unitaire ?: null,
         ];
+
+        if (! $this->editMode) {
+            $data['created_by'] = auth()->id();
+        }
+
+        return $data;
     }
 
     private function validateOwner(): void

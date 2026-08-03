@@ -271,7 +271,7 @@
                                                 "></i>
                                                 {{ $fileName }}
                                             </span>
-                                            <a href="{{ asset('storage/' . $selectedRessource->file) }}" 
+                                            <a href="{{ asset($selectedRessource->file) }}" 
                                                target="_blank" 
                                                class="btn btn-sm btn-outline-primary">
                                                 <i class="fas fa-download"></i> Télécharger
@@ -281,7 +281,7 @@
                                             <!-- PDF -->
                                             @if($fileExtension === 'pdf')
                                                 <div class="pdf-viewer">
-                                                    <embed src="{{ asset('storage/' . $selectedRessource->file) }}#toolbar=1" 
+                                                    <embed src="{{ asset($selectedRessource->file) }}#toolbar=1" 
                                                            type="application/pdf" 
                                                            width="100%" 
                                                            height="400px"
@@ -292,7 +292,7 @@
                                             @elseif(in_array($fileExtension, ['mp4', 'webm', 'ogg', 'mov', 'avi']))
                                                 <div class="video-player text-center">
                                                     <video controls width="100%" class="rounded" style="max-height: 350px;">
-                                                        <source src="{{ asset('storage/' . $selectedRessource->file) }}" 
+                                                        <source src="{{ asset($selectedRessource->file) }}" 
                                                                 type="video/{{ $fileExtension }}">
                                                         Votre navigateur ne supporte pas la lecture vidéo.
                                                     </video>
@@ -307,7 +307,7 @@
                                                         </div>
                                                         <div class="flex-grow-1">
                                                             <audio controls class="w-100">
-                                                                <source src="{{ asset('storage/' . $selectedRessource->file) }}" 
+                                                                <source src="{{ asset($selectedRessource->file) }}" 
                                                                         type="audio/{{ $fileExtension }}">
                                                                 Votre navigateur ne supporte pas la lecture audio.
                                                             </audio>
@@ -318,7 +318,7 @@
                                             <!-- Image -->
                                             @elseif(in_array($fileExtension, ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp']))
                                                 <div class="text-center">
-                                                    <img src="{{ asset('storage/' . $selectedRessource->file) }}" 
+                                                    <img src="{{ asset($selectedRessource->file) }}" 
                                                          alt="{{ $selectedRessource->titre }}" 
                                                          class="img-fluid rounded shadow-sm" 
                                                          style="max-height: 350px;">
@@ -329,7 +329,7 @@
                                                 <div class="text-center py-4">
                                                     <i class="fas fa-file fa-3x text-secondary mb-3"></i>
                                                     <p class="text-muted">Aperçu non disponible pour ce type de fichier</p>
-                                                    <a href="{{ asset('storage/' . $selectedRessource->file) }}" 
+                                                    <a href="{{ asset($selectedRessource->file) }}" 
                                                        target="_blank" 
                                                        class="btn btn-primary">
                                                         <i class="fas fa-external-link-alt"></i> Ouvrir le fichier

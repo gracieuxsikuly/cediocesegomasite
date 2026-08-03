@@ -3,10 +3,14 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\PublicMedia;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Jetstream\Features;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -83,7 +87,7 @@ class User extends Authenticatable
 
     public function canAccess(string $area): bool
     {
-        if ($this->hasRole(self::ROLE_ADMIN)) {
+        if ($this->hasRole([self::ROLE_ADMIN, self::ROLE_ZELATEUR])) {
             return true;
         }
 
@@ -92,11 +96,11 @@ class User extends Authenticatable
             'radio_maria' => [self::ROLE_RADIO_MARIA],
             'data_management' => [self::ROLE_MANAGER_DONNEES, self::ROLE_USER],
             'messages' => [self::ROLE_MANAGER_DONNEES, self::ROLE_USER],
-            'documents' => [self::ROLE_SECRETARIAT, self::ROLE_ZELATEUR],
-            'stock' => [self::ROLE_ZELATEUR],
-            'finance' => [self::ROLE_TRESORERIE, self::ROLE_ZELATEUR],
-            'users' => [self::ROLE_ZELATEUR],
-            'sliders' => [self::ROLE_ZELATEUR, self::ROLE_ACTIVITES_RESSOURCES],
+            'documents' => [self::ROLE_SECRETARIAT],
+            'stock' => [],
+            'finance' => [self::ROLE_TRESORERIE],
+            'users' => [],
+            'sliders' => [self::ROLE_ACTIVITES_RESSOURCES],
         ];
 
         return in_array($this->role, $permissions[$area] ?? [], true);
@@ -114,5 +118,42 @@ class User extends Authenticatable
             self::ROLE_ZELATEUR => 'Zelateur',
             self::ROLE_TRESORERIE => 'Tresorerie',
         ][$this->role] ?? 'Utilisateur';
+    }
+
+    public function updateProfilePhoto(UploadedFile $photo, $storagePath = 'profile-photos')
+    {
+        tap($this->profile_photo_path, function ($previous) use ($photo, $storagePath) {
+            $this->forceFill([
+                'profile_photo_path' => PublicMedia::store($photo, $storagePath),
+            ])->save();
+
+            PublicMedia::delete($previous);
+        });
+    }
+
+    public function deleteProfilePhoto()
+    {
+        if (! Features::managesProfilePhotos()) {
+            return;
+        }
+
+        if (is_null($this->profile_photo_path)) {
+            return;
+        }
+
+        PublicMedia::delete($this->profile_photo_path);
+
+        $this->forceFill([
+            'profile_photo_path' => null,
+        ])->save();
+    }
+
+    protected function profilePhotoUrl(): Attribute
+    {
+        return Attribute::get(function (): string {
+            return $this->profile_photo_path
+                ? PublicMedia::url($this->profile_photo_path)
+                : $this->defaultProfilePhotoUrl();
+        });
     }
 }

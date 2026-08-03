@@ -8,7 +8,7 @@ use App\Models\PhotoVideo;
 use App\Models\Doyenne;
 use App\Models\Paroisse;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Facades\Storage;
+use App\Support\PublicMedia;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 
 class PhotovideoCrud extends Component
@@ -66,12 +66,9 @@ class PhotovideoCrud extends Component
         // Traitement de chaque fichier uploadé
         $uploadedFiles = [];
         foreach ($this->lien as $file) {
-            $fileName = time() . '_' . uniqid() . '_' . $file->getClientOriginalName();
-            
-            // Déterminer le dossier en fonction du type de fichier
             $fileType = $this->getFileType($file);
             $folder = $fileType === 'video' ? 'videos' : 'photos';
-            $filePath = $file->storeAs("photovideo/{$folder}", $fileName, 'public');
+            $filePath = PublicMedia::store($file, "photovideo/{$folder}");
             $uploadedFiles[] = $filePath;
         }
 
@@ -123,19 +120,12 @@ class PhotovideoCrud extends Component
 
         // Gestion des nouveaux fichiers uploadés
         if ($this->lien && count($this->lien) > 0) {
-            // Supprimer l'ancien fichier
-            if ($photoVideo->lien && Storage::disk('public')->exists($photoVideo->lien)) {
-                Storage::disk('public')->delete($photoVideo->lien);
-            }
+            PublicMedia::delete($photoVideo->liens);
 
-            // Traitement du premier fichier (pour l'édition, on garde un seul fichier)
             $file = $this->lien[0];
-            $fileName = time() . '_' . uniqid() . '_' . $file->getClientOriginalName();
             $fileType = $this->getFileType($file);
             $folder = $fileType === 'video' ? 'videos' : 'photos';
-            $filePath = $file->storeAs("photovideo/{$folder}", $fileName, 'public');
-            
-            $data['lien'] = $filePath;
+            $data['liens'] = PublicMedia::store($file, "photovideo/{$folder}");
         }
 
         $photoVideo->update($data);
@@ -160,10 +150,7 @@ class PhotovideoCrud extends Component
         $photoVideo = PhotoVideo::find($itemId);
             
         if ($photoVideo) {
-            // Supprimer le fichier associé
-            if ($photoVideo->lien && Storage::disk('public')->exists($photoVideo->lien)) {
-                Storage::disk('public')->delete($photoVideo->lien);
-            }
+            PublicMedia::delete($photoVideo->liens);
             
             $photoVideo->delete();
             
@@ -180,9 +167,10 @@ class PhotovideoCrud extends Component
     public function downloadFile($id)
     {
         $photoVideo = PhotoVideo::findOrFail($id);
-        
-        if ($photoVideo->lien && Storage::disk('public')->exists($photoVideo->lien)) {
-            return Storage::disk('public')->download($photoVideo->lien);
+        $download = PublicMedia::download($photoVideo->liens);
+
+        if ($download) {
+            return $download;
         }
         
         session()->flash('error', 'Fichier non trouvé.');
@@ -192,12 +180,8 @@ class PhotovideoCrud extends Component
     public function viewFile($id)
     {
         $photoVideo = PhotoVideo::findOrFail($id);
-        
-        if ($photoVideo->lien && Storage::disk('public')->exists($photoVideo->lien)) {
-            return Storage::disk('public')->url($photoVideo->lien);
-        }
-        
-        return null;
+
+        return PublicMedia::url($photoVideo->liens);
     }
 
     /**

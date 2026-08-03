@@ -19,7 +19,8 @@ class DoyenneLivewire extends Component
 
     public function render()
     {
-        $doyennes = Doyenne::withCount('paroisses')
+        $doyennes = Doyenne::withMemberStats()
+            ->withCount('paroisses')
             ->when($this->searchTerm, function ($query) {
                 $query->where(function ($subQuery) {
                     $subQuery->where('designation', 'like', '%'.$this->searchTerm.'%')

@@ -33,7 +33,7 @@
                         <div class="sermons-image">
                             <figure>
                                 <a href="#" class="image-anime" data-cursor-text="View">
-                                    <img src="{{ asset('storage/' . $activity->image1) }}" alt="">
+                                    <img src="{{ asset($activity->image1) }}" alt="">
                                 </a>
                             </figure>
                             <!-- Sermons Meta Start -->

@@ -4,7 +4,8 @@ namespace App\Livewire\Backend;
 
 use App\Models\EmissionRadioMaria;
 use App\Models\Paroisse;
-use Illuminate\Support\Facades\Storage;
+use App\Services\AudioCompressionService;
+use App\Support\PublicMedia;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -29,14 +30,14 @@ class EmissionRadioMariaCrud extends Component
         'description' => 'nullable|string',
         'date_emission' => 'required|date',
         'paroisse_id' => 'required|exists:paroisses,id',
-        'fichier_audio' => 'nullable|file|mimes:mp3,mpga,wav,ogg,m4a|max:102400',
+        'fichier_audio' => 'nullable|file|mimes:mp3,mpga,wav,ogg,m4a,mp4|max:102400',
         'statut' => 'required|in:brouillon,publie',
     ];
 
     protected $messages = [
         'fichier_audio.required' => 'Veuillez selectionner un fichier audio.',
         'fichier_audio.file' => 'Le fichier audio selectionne est invalide.',
-        'fichier_audio.mimes' => 'Le fichier audio doit etre au format mp3, wav, ogg ou m4a.',
+        'fichier_audio.mimes' => 'Le fichier audio doit etre au format mp3, wav, ogg, m4a ou mp4.',
         'fichier_audio.max' => 'Le fichier audio ne doit pas depasser 100 Mo.',
         'fichier_audio.uploaded' => 'Le fichier audio n\'a pas pu etre envoye. Verifiez la taille maximale autorisee par PHP et la connexion pendant l\'upload.',
     ];
@@ -70,7 +71,7 @@ class EmissionRadioMariaCrud extends Component
     public function addEmission()
     {
         $this->validate([
-            'fichier_audio' => 'required|file|mimes:mp3,mpga,wav,ogg,m4a|max:102400',
+            'fichier_audio' => 'required|file|mimes:mp3,mpga,wav,ogg,m4a,mp4|max:102400',
         ] + $this->rules);
 
         $filePath = $this->storeAudioFile();
@@ -117,10 +118,7 @@ class EmissionRadioMariaCrud extends Component
         ];
 
         if ($this->fichier_audio) {
-            if ($emission->fichier_audio && Storage::disk('public')->exists($emission->fichier_audio)) {
-                Storage::disk('public')->delete($emission->fichier_audio);
-            }
-
+            PublicMedia::delete($emission->fichier_audio);
             $data['fichier_audio'] = $this->storeAudioFile();
         }
 
@@ -148,9 +146,7 @@ class EmissionRadioMariaCrud extends Component
             return;
         }
 
-        if ($emission->fichier_audio && Storage::disk('public')->exists($emission->fichier_audio)) {
-            Storage::disk('public')->delete($emission->fichier_audio);
-        }
+        PublicMedia::delete($emission->fichier_audio);
 
         $emission->delete();
 
@@ -163,9 +159,8 @@ class EmissionRadioMariaCrud extends Component
 
     private function storeAudioFile()
     {
-        $fileName = time().'_'.$this->fichier_audio->getClientOriginalName();
-
-        return $this->fichier_audio->storeAs('emissions-radio-maria', $fileName, 'public');
+        return app(AudioCompressionService::class)
+            ->storeProcessedAudio($this->fichier_audio, 'emissions-radio-maria');
     }
 
     private function resetForm()

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Backend;
 
+use App\Support\PublicMedia;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -44,7 +45,8 @@ class ProfileEdit extends Component
         ];
 
         if ($this->photo) {
-            $data['profile_photo_path'] = $this->photo->store('profile-photos', 'public');
+            PublicMedia::delete($user->profile_photo_path);
+            $data['profile_photo_path'] = PublicMedia::store($this->photo, 'profile-photos');
         }
 
         $user->update($data);

@@ -40,7 +40,7 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        $sliderDirectory = storage_path('app/public/sliders');
+        $sliderDirectory = public_path('sliders');
         File::ensureDirectoryExists($sliderDirectory);
 
         $sliders = [
@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($sliders as $slider) {
             if (File::exists($slider['source'])) {
-                File::copy($slider['source'], storage_path('app/public/'.$slider['target']));
+                File::copy($slider['source'], public_path($slider['target']));
             }
 
             Slider::query()->updateOrCreate(

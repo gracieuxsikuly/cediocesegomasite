@@ -35,7 +35,7 @@
                 @php
                     $latestShareTitle = 'Emission Radio Maria - Date : '.optional($latestEmission->date_emission)->format('d/m/Y').' - Paroisse : '.($latestEmission->paroisse->designation ?? 'N/A');
                     $latestShareDescription = \Illuminate\Support\Str::limit('Theme : '.$latestEmission->titre.'. '.strip_tags($latestEmission->description ?? ''), 160);
-                    $latestAudioUrl = asset('storage/' . $latestEmission->fichier_audio);
+                    $latestAudioUrl = asset($latestEmission->fichier_audio);
                 @endphp
                 <div class="row align-items-center mb-5" id="emission-featured-{{ $latestEmission->id }}" wire:key="featured-emission-{{ $latestEmission->id }}-{{ md5($latestEmission->fichier_audio) }}">
                     <div class="col-lg-5">
@@ -175,7 +175,7 @@
                     @php
                         $emissionShareTitle = 'Emission Radio Maria - Date : '.optional($emission->date_emission)->format('d/m/Y').' - Paroisse : '.($emission->paroisse->designation ?? 'N/A');
                         $emissionShareDescription = \Illuminate\Support\Str::limit('Theme : '.$emission->titre.'. '.strip_tags($emission->description ?? ''), 160);
-                        $emissionAudioUrl = asset('storage/' . $emission->fichier_audio);
+                        $emissionAudioUrl = asset($emission->fichier_audio);
                     @endphp
                     <div class="col-lg-4 col-md-6" wire:key="emission-column-{{ $emission->id }}-{{ md5($emission->fichier_audio) }}">
                         <div class="sermons-item wow fadeInUp" id="emission-{{ $emission->id }}">

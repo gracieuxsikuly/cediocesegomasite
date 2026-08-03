@@ -36,7 +36,11 @@
                                 <ul>
                                     <li><i class="fa-solid fa-location-dot"></i>Localisation : <span>{{ $doyenne->localisation }}</span></li>
                                     <li><i class="fa-solid fa-user"></i>Responsable : <span>{{ ucfirst($doyenne->fonction) }} {{ $doyenne->responsable }}</span></li>
-                                    <li><i class="fa-solid fa-people-group"></i>Membres approximatifs : <span>{{ number_format((int) $doyenne->nombreaproximatifmembre, 0, ',', ' ') }}</span></li>
+                                    <li><i class="fa-solid fa-people-group"></i>Total membres : <span>{{ number_format((int) $doyenne->total_membres, 0, ',', ' ') }}</span></li>
+                                    <li><i class="fa-solid fa-child"></i>Croisillons : <span>{{ number_format((int) $doyenne->count_croisillons, 0, ',', ' ') }}</span></li>
+                                    <li><i class="fa-solid fa-fire"></i>Feu Nouveau : <span>{{ number_format((int) $doyenne->count_feunouveau, 0, ',', ' ') }}</span></li>
+                                    <li><i class="fa-solid fa-user-graduate"></i>Cadets : <span>{{ number_format((int) $doyenne->count_cadets, 0, ',', ' ') }}</span></li>
+                                    <li><i class="fa-solid fa-users"></i>EQUAP : <span>{{ number_format((int) $doyenne->count_equap, 0, ',', ' ') }}</span></li>
                                     <li><i class="fa-solid fa-church"></i>Paroisses rattachees : <span>{{ $doyenne->paroisses_count }}</span></li>
                                     @if($doyenne->contact)
                                         <li><i class="fa-solid fa-phone"></i>Contact : <span>{{ $doyenne->contact }}</span></li>
@@ -89,6 +93,7 @@
                                 <h2>{{ $paroisse->designation }}</h2>
                                 <p class="mb-2"><i class="fa-solid fa-location-dot"></i> {{ $paroisse->localisation }}</p>
                                 <p class="mb-2"><i class="fa-solid fa-user"></i> {{ $paroisse->responsable ?: 'Responsable non renseigne' }}</p>
+                                <p class="mb-2"><i class="fa-solid fa-people-group"></i> {{ number_format((int) $paroisse->total_membres, 0, ',', ' ') }} membres</p>
                                 <p class="mb-2"><i class="fa-solid fa-badge-check"></i> {{ $paroisse->fonction ? ucfirst($paroisse->fonction) : 'Fonction non renseignee' }}</p>
                                 <p class="mb-0"><i class="fa-solid fa-phone"></i> {{ $paroisse->contact ?: 'Contact non renseigne' }}</p>
                             </div>

@@ -70,7 +70,7 @@
                                         <td>
                                             <div class="d-flex gap-1">
                                                 @if($activite->image1)
-                                                    <img src="{{ asset('storage/' . $activite->image1) }}" 
+                                                    <img src="{{ asset($activite->image1) }}" 
                                                          alt="Image 1" 
                                                          style="width: 40px; height: 40px; object-fit: cover; cursor: pointer;"
                                                          data-bs-toggle="modal" 
@@ -78,7 +78,7 @@
                                                          onclick="document.getElementById('modalImage').src = this.src">
                                                 @endif
                                                 @if($activite->image2)
-                                                    <img src="{{ asset('storage/' . $activite->image2) }}" 
+                                                    <img src="{{ asset($activite->image2) }}" 
                                                          alt="Image 2" 
                                                          style="width: 40px; height: 40px; object-fit: cover; cursor: pointer;"
                                                          data-bs-toggle="modal" 
@@ -86,7 +86,7 @@
                                                          onclick="document.getElementById('modalImage').src = this.src">
                                                 @endif
                                                 @if($activite->image3)
-                                                    <img src="{{ asset('storage/' . $activite->image3) }}" 
+                                                    <img src="{{ asset($activite->image3) }}" 
                                                          alt="Image 3" 
                                                          style="width: 40px; height: 40px; object-fit: cover; cursor: pointer;"
                                                          data-bs-toggle="modal" 
