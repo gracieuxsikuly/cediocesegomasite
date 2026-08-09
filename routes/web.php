@@ -61,16 +61,16 @@ Route::middleware([
         ->middleware('role:admin,user,activites_ressources,zelateur')
         ->name('commentaires');
     Route::get('/doyenne', DoyenneCrud::class)
-        ->middleware('role:admin,user,manager_donnees,zelateur')
+        ->middleware('role:admin,user,manager_donnees,secretariat,zelateur')
         ->name('doyenne');
     Route::get('/membres', MembresCrud::class)
-        ->middleware('role:admin,user,manager_donnees,zelateur')
+        ->middleware('role:admin,user,manager_donnees,secretariat,zelateur')
         ->name('membres');
     Route::get('/paroisse', ParoisseCrud::class)
-        ->middleware('role:admin,user,manager_donnees,zelateur')
+        ->middleware('role:admin,user,manager_donnees,secretariat,zelateur')
         ->name('paroisse');
     Route::get('/raportdoyenne', RaportdoyenneCrud::class)
-        ->middleware('role:admin,user,manager_donnees,zelateur')
+        ->middleware('role:admin,user,manager_donnees,secretariat,zelateur')
         ->name('raportdoyenne');
     Route::get('/ressource', RessourceCrud::class)
         ->middleware('role:admin,user,activites_ressources,zelateur')
@@ -80,13 +80,13 @@ Route::middleware([
         ->middleware('role:admin,user,activites_ressources,zelateur')
         ->name('photovideo');
     Route::get('/niamwezis', NiyaMwezi::class)
-       ->middleware('role:admin,user,manager_donnees,zelateur')
+       ->middleware('role:admin,user,manager_donnees,secretariat,zelateur')
        ->name('niamwezis');
     Route::get('/contacts', Contacts::class)
-       ->middleware('role:admin,user,manager_donnees,zelateur')
+       ->middleware('role:admin,user,manager_donnees,secretariat,zelateur')
        ->name('contacts');
     Route::get('/countmembers', Countmembers::class)
-       ->middleware('role:admin,user,manager_donnees,zelateur')
+       ->middleware('role:admin,user,manager_donnees,secretariat,zelateur')
        ->name('countmembers');
     Route::get('/admin/emissions-radio-maria', EmissionRadioMariaCrud::class)
          ->middleware('role:admin,radio_maria,zelateur')

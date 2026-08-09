@@ -42,7 +42,8 @@ Connexion via **email** (pas de username separe).
 - **Email :** `secretariat@example.com`
 - **Mot de passe :** `password`
 - **Role :** `secretariat`
-- **Menus :** Dashboards, Mon profil, Documents
+- **Menus :** Dashboards, Mon profil, Doyennes, Rapports doyennes, Paroisses, Membres, Niya ya mwezi, Statistiques membres, Contacts, Documents
+- **Note :** meme acces donnees que `manager_donnees`, plus Documents
 
 ## Zelateur
 

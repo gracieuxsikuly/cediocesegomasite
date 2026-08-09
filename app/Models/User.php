@@ -95,8 +95,8 @@ class User extends Authenticatable
         $permissions = [
             'activities_resources' => [self::ROLE_ACTIVITES_RESSOURCES, self::ROLE_USER],
             'radio_maria' => [self::ROLE_RADIO_MARIA],
-            'data_management' => [self::ROLE_MANAGER_DONNEES, self::ROLE_USER],
-            'messages' => [self::ROLE_MANAGER_DONNEES, self::ROLE_USER],
+            'data_management' => [self::ROLE_MANAGER_DONNEES, self::ROLE_SECRETARIAT, self::ROLE_USER],
+            'messages' => [self::ROLE_MANAGER_DONNEES, self::ROLE_SECRETARIAT, self::ROLE_USER],
             'documents' => [self::ROLE_SECRETARIAT],
             'stock' => [self::ROLE_GESTIONNAIRE_STOCK],
             'finance' => [self::ROLE_TRESORERIE],
