@@ -44,7 +44,7 @@
                     <div class="photo-gallery wow fadeInUp" data-cursor-text="View">
                         <a href="{{ asset($gallerie->liens) }}">
                             <figure class="image-anime">
-								<img src="{{ asset($gallerie->liens) }}" alt="{{ $gallerie->designation ?? 'Photo de la galerie' }}">
+								<img src="{{ asset($gallerie->liens) }}" alt="{{ $gallerie->designation ?? 'Photo de la galerie' }}" onerror="this.onerror=null;this.src='{{ asset('asset_frontend/images/logoce.png') }}';">
                             </figure>
                         </a>
 						<p class="mt-2 mb-1 small text-muted">

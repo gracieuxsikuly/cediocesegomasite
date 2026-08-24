@@ -240,11 +240,11 @@
                                                 <div class="d-flex flex-wrap gap-2 mt-2">
                                                     @foreach($lien as $index => $file)
                                                         <div class="file-preview-item border rounded p-2">
-                                                            @if(str_starts_with($file->getMimeType(), 'image/'))
+                                                            @if(str_starts_with((string) $file->getMimeType(), 'image/'))
                                                                 <img src="{{ $file->temporaryUrl() }}" 
                                                                      alt="Aperçu" 
                                                                      style="width: 60px; height: 60px; object-fit: cover;">
-                                                            @elseif(str_starts_with($file->getMimeType(), 'video/'))
+                                                            @elseif(str_starts_with((string) $file->getMimeType(), 'video/'))
                                                                 <div class="bg-light d-flex align-items-center justify-content-center" 
                                                                      style="width: 60px; height: 60px;">
                                                                     <i class="fas fa-video text-muted"></i>

@@ -8,6 +8,7 @@ use App\Models\PhotoVideo;
 use App\Models\Doyenne;
 use App\Models\Paroisse;
 use Livewire\WithFileUploads;
+use Livewire\Attributes\On;
 use App\Support\PublicMedia;
 use Jantinnerezo\LivewireAlert\Facades\LivewireAlert;
 
@@ -184,6 +185,12 @@ class PhotovideoCrud extends Component
             unset($this->lien[$index]);
             $this->lien = array_values($this->lien);
         }
+    }
+
+    #[On('resetForm')]
+    public function resetFormFromModal(): void
+    {
+        $this->resetForm();
     }
 
     private function rulesForCreate(): array
