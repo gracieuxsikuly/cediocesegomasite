@@ -113,7 +113,7 @@ Route::get('/acceuil', Index::class)->name('acceuil');
     Route::get('/nos-doyenne/{doyenne}', DoyenneDetailLivewire::class)->name('doyennes.show');
     Route::get('/nos-activites',ActiviteLivewire::class)->name('activites');
       Route::get('/nos-ressources',RessourceLivewire::class)->name('ressources');
-    Route::get('/emissions-radio-maria',EmissionRadioMariaLivewire::class)->name('emissions.radio-maria.frontend');
+    Route::get('/nos-emissions-radio-maria', EmissionRadioMariaLivewire::class)->name('emissions.radio-maria.frontend');
        Route::get('/notre-gallerie-photo',GalerieLivewire::class)->name('galleriephoto');
    Route::get('/contact',ContactLivewire::class)->name('contact');
 Route::get('/detail-activite/{slug}',Detailactivite::class)->name('detailactivite');

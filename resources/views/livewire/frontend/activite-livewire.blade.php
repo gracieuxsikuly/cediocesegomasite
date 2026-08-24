@@ -72,6 +72,11 @@
                                     <li><i class="fa-solid fa-comments"></i>Commentaires : <span>{{ number_format($activity->commentaire_count ?? 0, 0, ',', ' ') }}</span></li>
                                 </ul>
                             </div>
+                            @include('partials.social-share-buttons', [
+                                'shareUrl' => route('detailactivite', ['slug' => $activity->slug]),
+                                'shareTitle' => $activity->titre,
+                                'shareDescription' => \Illuminate\Support\Str::limit(strip_tags($activity->description ?? ''), 150),
+                            ])
                             {{-- buton voir --}}
                             <div class="sermons-footer">
                                 <a href="{{ route('detailactivite', ['slug'=>$activity->slug]) }}" class="btn-default">Voir Plus</a>

@@ -22,10 +22,28 @@ class Detailactivite extends Component
 
         $this->activityId = $activity->id;
 
-        if (! session()->has($this->viewSessionKey($activity->id))) {
-            $activity->increment('nombre_vues');
-            session()->put($this->viewSessionKey($activity->id), true);
+        $this->registerUniqueView($activity);
+    }
+
+    /**
+     * Incrémente le compteur de vues au maximum une fois par visiteur.
+     * Deux garde-fous combinés :
+     *  - la session (une vue par session de navigation) ;
+     *  - un cookie de 24h (évite de recompter après expiration/renouvellement
+     *    de la session ou fermeture/réouverture du navigateur).
+     */
+    private function registerUniqueView(Activiteprogramme $activity): void
+    {
+        $key = $this->viewSessionKey($activity->id);
+
+        if (session()->has($key) || request()->cookie($key)) {
+            return;
         }
+
+        $activity->increment('nombre_vues');
+
+        session()->put($key, true);
+        cookie()->queue(cookie($key, '1', 60 * 24)); // 24 heures
     }
 
     protected function rules()
