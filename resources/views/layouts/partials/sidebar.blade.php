@@ -106,6 +106,18 @@
     </li>
 
     <li>
+        <a href="javascript: void(0);" class="has-arrow waves-effect">
+            <i class="bx bx-news"></i>
+            <span>Blog</span>
+        </a>
+        <ul class="sub-menu" aria-expanded="false">
+            <li><a href="{{ route('blog.admin') }}">Articles</a></li>
+            <li><a href="{{ route('blog.admin.create') }}">Nouvel article</a></li>
+            <li><a href="{{ route('blog.admin.categories') }}">Catégories</a></li>
+        </ul>
+    </li>
+
+    <li>
         <a href="{{ route('commentaires') }}" class="waves-effect">
             <i class="bx bx-message"></i>
             <span key="t-chat">Commentaires</span>

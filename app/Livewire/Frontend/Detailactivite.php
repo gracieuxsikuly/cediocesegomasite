@@ -4,6 +4,7 @@ namespace App\Livewire\Frontend;
 
 use App\Models\Activiteprogramme;
 use App\Models\Commentaire;
+use App\Support\PublicMedia;
 use Illuminate\Support\Str;
 use App\Livewire\Concerns\ThrottlesSubmissions;
 use Livewire\Component;
@@ -84,12 +85,25 @@ class Detailactivite extends Component
 
         $description = Str::limit(strip_tags($activity->description ?? ''), 160);
 
+        $images = collect([$activity->image1, $activity->image2, $activity->image3])
+            ->filter()
+            ->map(fn ($path) => PublicMedia::encodedUrl($path))
+            ->values();
+
+        $autres = Activiteprogramme::where('statut', 'effectif')
+            ->whereKeyNot($activity->id)
+            ->latest('dateactivite')
+            ->take(4)
+            ->get(['id', 'titre', 'slug', 'image1', 'dateactivite', 'emplacement']);
+
         return view('livewire.frontend.detailactivite', [
             'activity' => $activity,
+            'images' => $images,
+            'autres' => $autres,
         ])->layout('layouts.defaultfrontend', [
             'title' => $activity->titre,
             'metaDescription' => $description ?: 'Découvrez cette activité de la Croisade Eucharistique du Diocèse de Goma.',
-            'metaImage' => asset('asset_frontend/images/logoce.png'),
+            'metaImage' => $images->first() ?? asset('asset_frontend/images/logoce.png'),
             'metaUrl' => route('detailactivite', ['slug' => $activity->slug]),
             'metaType' => 'article',
         ]);

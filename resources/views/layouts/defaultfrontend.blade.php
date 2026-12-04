@@ -11,7 +11,7 @@
         $pageUrl = $metaUrl ?? url()->current();
         $pageType = $metaType ?? 'website';
         $isHome = request()->routeIs('acceuil');
-        $isGallery = request()->routeIs('galleriephoto');
+        $isGallery = request()->routeIs('galleriephoto', 'detailactivite');
     @endphp
 	<!-- Meta -->
 	<meta charset="utf-8">
