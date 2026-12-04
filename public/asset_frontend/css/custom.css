@@ -134,26 +134,222 @@
 	color: var(--accent-color);
 }
 
+/* Le modal occupe presque tout l'écran ; le corps est une colonne flexible
+   dont le lecteur prend toute la hauteur restante. */
+.resource-viewer-modal .modal-content{
+	height: calc(100vh - 3.5rem);
+}
+
+.resource-viewer-modal .modal-body{
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 0;
+	padding: 12px 16px;
+}
+
+.resource-viewer-meta{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	flex: 0 0 auto;
+}
+
 .resource-viewer-modal .social-share-box{
-	margin: 0 0 16px;
+	margin: 0;
+}
+
+.resource-viewer-modal .social-share-btn{
+	width: 36px;
+	height: 36px;
+	font-size: 15px;
+}
+
+.resource-viewer-stage{
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
 }
 
 .resource-viewer-pdf{
 	display: block;
+	flex: 1 1 auto;
 	width: 100%;
-	height: 70vh;
-	min-height: 420px;
+	height: 100%;
+	min-height: 60vh;
 	border: 1px solid var(--dark-divider-color);
 	border-radius: 8px;
+	background: #525659;
 }
 
 .resource-viewer-video,
 .resource-viewer-image{
-	max-height: 70vh;
+	max-height: 100%;
+	max-width: 100%;
+	object-fit: contain;
+}
+
+@media (max-width: 767px){
+	.resource-viewer-modal .modal-content{
+		height: 100%;
+	}
+
+	.resource-viewer-modal .modal-body{
+		padding: 8px;
+	}
+
+	.resource-viewer-pdf{
+		min-height: 0;
+	}
+
+	.resource-viewer-modal .modal-footer .btn{
+		padding: 6px 12px;
+	}
 }
 
 .sermons-title h2 a{
 	color: inherit;
+}
+
+/* Visionneuse de la galerie */
+.gallery-viewer-modal .modal-content{
+	position: relative;
+	background: rgba(10, 14, 20, 0.96);
+	border: 0;
+	border-radius: 0;
+	color: var(--white-color);
+}
+
+.gallery-viewer-top{
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 20px;
+}
+
+.gallery-viewer-counter{
+	font-size: 15px;
+	letter-spacing: 1px;
+	opacity: 0.85;
+}
+
+.gallery-viewer-close,
+.gallery-viewer-nav{
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.12);
+	color: var(--white-color);
+	font-size: 22px;
+	cursor: pointer;
+	transition: background 0.3s ease-in-out;
+}
+
+.gallery-viewer-close:hover,
+.gallery-viewer-nav:hover{
+	background: var(--accent-color);
+}
+
+.gallery-viewer-nav{
+	position: absolute;
+	top: 50%;
+	z-index: 3;
+	transform: translateY(-50%);
+}
+
+.gallery-viewer-nav.prev{
+	left: 20px;
+}
+
+.gallery-viewer-nav.next{
+	right: 20px;
+}
+
+.gallery-viewer-nav[hidden]{
+	display: none;
+}
+
+.gallery-viewer-stage{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	padding: 80px 90px 70px;
+}
+
+.gallery-viewer-media{
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	border-radius: 6px;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+	animation: galleryFadeIn 0.3s ease;
+}
+
+.gallery-viewer-stage.is-loading::before{
+	content: "";
+	position: absolute;
+	width: 42px;
+	height: 42px;
+	border: 3px solid rgba(255, 255, 255, 0.25);
+	border-top-color: var(--accent-color);
+	border-radius: 50%;
+	animation: gallerySpin 0.8s linear infinite;
+}
+
+.gallery-viewer-caption{
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	margin: 0;
+	padding: 18px 20px;
+	text-align: center;
+	font-size: 16px;
+	color: rgba(255, 255, 255, 0.9);
+}
+
+@keyframes galleryFadeIn{
+	from{ opacity: 0; transform: scale(0.98); }
+	to{ opacity: 1; transform: scale(1); }
+}
+
+@keyframes gallerySpin{
+	to{ transform: rotate(360deg); }
+}
+
+@media (max-width: 767px){
+	.gallery-viewer-stage{
+		padding: 70px 10px 70px;
+	}
+
+	.gallery-viewer-nav{
+		width: 40px;
+		height: 40px;
+		font-size: 18px;
+	}
+
+	.gallery-viewer-nav.prev{
+		left: 8px;
+	}
+
+	.gallery-viewer-nav.next{
+		right: 8px;
+	}
 }
 
 /* Galerie : vidéo affichée comme vignette */
@@ -325,8 +521,7 @@ body{
 .container-md,
 .container-sm,
 .container-xl,
-.container-xxl,
-.mfp-container{
+.container-xxl{
     padding-right: 15px;
     padding-left: 15px;
 }

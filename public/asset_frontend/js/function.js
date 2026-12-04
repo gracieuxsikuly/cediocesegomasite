@@ -72,45 +72,6 @@
 		}
 	}
 
-	/* Galerie : seuls les liens .gallery-popup ouvrent la visionneuse
-	   (et non les boutons de partage ou la pagination). Délégation sur le
-	   conteneur : continue de fonctionner après la pagination Livewire. */
-	if ($.fn.magnificPopup && $('.gallery-items').length) {
-		$('.gallery-items').magnificPopup({
-			delegate: 'a.gallery-popup',
-			type: 'image',
-			closeOnContentClick: false,
-			closeBtnInside: false,
-			mainClass: 'mfp-with-zoom mfp-fade',
-			removalDelay: 300,
-			tLoading: 'Chargement...',
-			image: {
-				verticalFit: true,
-				titleSrc: 'title',
-				tError: 'Impossible de charger cette image.'
-			},
-			iframe: {
-				markup: '<div class="mfp-iframe-scaler">' +
-					'<div class="mfp-close"></div>' +
-					'<iframe class="mfp-iframe" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>' +
-					'</div>'
-			},
-			gallery: {
-				enabled: true,
-				tPrev: 'Précédent',
-				tNext: 'Suivant',
-				tCounter: '%curr% / %total%'
-			},
-			zoom: {
-				enabled: true,
-				duration: 300,
-				opener: function (element) {
-					return element.find('img').length ? element.find('img') : element;
-				}
-			}
-		});
-	}
-
 	/* Animated Wow Js */
 	if (window.WOW) {
 		new WOW().init();

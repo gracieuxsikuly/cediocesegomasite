@@ -57,12 +57,8 @@
 	<link href="{{asset('asset_frontend/css/all.css')}}" rel="stylesheet" media="screen">
 	<!-- Animated Css -->
 	<link href="{{asset('asset_frontend/css/animate.css')}}" rel="stylesheet">
-	@if($isGallery)
-	<!-- Magnific Popup Core Css File -->
-	<link rel="stylesheet" href="{{asset('asset_frontend/css/magnific-popup.css')}}">
-	@endif
 	<!-- Main Custom Css -->
-	<link href="{{asset('asset_frontend/css/custom.css')}}" rel="stylesheet" media="screen">
+	<link href="{{ asset('asset_frontend/css/custom.css') }}?v={{ filemtime(public_path('asset_frontend/css/custom.css')) }}" rel="stylesheet" media="screen">
     @livewireStyles
     @stack('styles')
 </head>
@@ -88,6 +84,9 @@
     <!-- Footer End -->
 
     @include('partials.resource-viewer-modal')
+    @if($isGallery)
+        @include('partials.gallery-viewer-modal')
+    @endif
 
     <!-- Jquery Library File -->
     <script src="{{asset('asset_frontend/js/jquery-3.7.1.min.js')}}"></script>
@@ -101,10 +100,6 @@
     <script src="{{asset('asset_frontend/js/jquery.waypoints.min.js')}}"></script>
     <script src="{{asset('asset_frontend/js/jquery.counterup.min.js')}}"></script>
     @endif
-    @if($isGallery)
-    <!-- Magnific Popup : galerie uniquement -->
-    <script src="{{asset('asset_frontend/js/jquery.magnific-popup.min.js')}}"></script>
-    @endif
     <!-- SmoothScroll -->
     <script src="{{asset('asset_frontend/js/SmoothScroll.js')}}"></script>
     <!-- Animations de texte / images -->
@@ -114,8 +109,8 @@
     <!-- Wow js file -->
     <script src="{{asset('asset_frontend/js/wow.js')}}"></script>
     <!-- Main Custom js file -->
-    <script src="{{asset('asset_frontend/js/function.js')}}"></script>
-    <script src="{{asset('asset_frontend/js/site.js')}}"></script>
+    <script src="{{ asset('asset_frontend/js/function.js') }}?v={{ filemtime(public_path('asset_frontend/js/function.js')) }}"></script>
+    <script src="{{ asset('asset_frontend/js/site.js') }}?v={{ filemtime(public_path('asset_frontend/js/site.js')) }}"></script>
     @livewireScripts
     @stack('scripts')
 </body>

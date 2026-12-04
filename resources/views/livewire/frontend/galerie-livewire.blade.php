@@ -32,7 +32,7 @@
                 </div>
             </div>
 
-            {{-- .gallery-items : conteneur de la visionneuse (function.js), seuls les liens .gallery-popup l'ouvrent --}}
+            {{-- Les liens .gallery-popup ouvrent la visionneuse #galleryViewer (site.js) --}}
             <div class="row gallery-items page-gallery-box">
                 @forelse ($galeries as $media)
                     @php
@@ -42,12 +42,12 @@
                     <div class="col-lg-4 col-6" wire:key="media-{{ $media->id }}">
                         <div class="photo-gallery">
                             @if ($media->is_video)
-                                <a href="{{ $media->media_url }}" class="gallery-popup gallery-video-thumb mfp-iframe" title="{{ $caption }}">
+                                <a href="{{ $media->media_url }}" class="gallery-popup gallery-video-thumb" data-type="video" title="{{ $caption }}">
                                     <video src="{{ $media->media_url }}#t=0.5" preload="metadata" muted playsinline></video>
                                     <span class="gallery-play"><i class="fa-solid fa-circle-play"></i></span>
                                 </a>
                             @else
-                                <a href="{{ $media->media_url }}" class="gallery-popup" title="{{ $caption }}" data-cursor-text="View">
+                                <a href="{{ $media->media_url }}" class="gallery-popup" data-type="image" title="{{ $caption }}" data-cursor-text="View">
                                     <figure class="image-anime">
                                         <img src="{{ $media->media_url }}" alt="{{ $caption }}" loading="lazy"
                                              onerror="this.onerror=null;this.src='{{ $fallback }}';this.closest('a').href='{{ $fallback }}';">
