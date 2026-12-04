@@ -7,7 +7,7 @@
         $pageTitle = isset($title) && $title ? $title . ' | ' . $siteName : $siteName;
         $pageDescription = $metaDescription ?? $defaultDescription;
         $pageKeywords = $metaKeywords ?? 'Croisade Eucharistique, Diocèse de Goma, Eucharistie, jeunes catholiques, activités catholiques, ressources spirituelles, galerie photos, Radio Maria';
-        $pageImage = $metaImage ?? asset('asset_frontend/images/logoce.png');
+        $pageImage = \App\Support\ShareImage::url($metaImage ?? null);
         $pageUrl = $metaUrl ?? url()->current();
         $pageType = $metaType ?? 'website';
         $isHome = request()->routeIs('acceuil');
@@ -32,6 +32,11 @@
         <meta property="og:image" content="{{ $pageImage }}">
         <meta property="og:image:secure_url" content="{{ $pageImage }}">
         <meta property="og:image:alt" content="{{ $pageTitle }}">
+        @if (str_contains($pageImage, '/uploads/share/'))
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        @endif
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:url" content="{{ $pageUrl }}">
         <meta name="twitter:title" content="{{ $pageTitle }}">
