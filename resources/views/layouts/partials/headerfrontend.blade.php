@@ -65,7 +65,12 @@
                                  <li class="nav-item"><a class="nav-link {{ request()->routeIs('aboutus') ? 'active' : '' }}" href="{{ route('aboutus') }}">A propos</a></li>
                                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('doyennes', 'doyennes.show') ? 'active' : '' }}" href="{{ route('doyennes') }}">Doyennés</a></li>
                                
-                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('activites', 'detailactivite') ? 'active' : '' }}" href="{{ route('activites') }}">Activités</a>
+                                <li class="nav-item submenu">
+                                    <a class="nav-link {{ request()->routeIs('activites', 'detailactivite', 'blog.*') ? 'active' : '' }}" href="{{ route('activites') }}">Publications</a>
+                                    <ul>
+                                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('activites', 'detailactivite') ? 'active' : '' }}" href="{{ route('activites') }}">Activités</a></li>
+                                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('blog.*') ? 'active' : '' }}" href="{{ route('blog.index') }}">Blog</a></li>
+                                    </ul>
                                 </li>
                                  <li class="nav-item"><a class="nav-link {{ request()->routeIs('ressources') ? 'active' : '' }}" href="{{ route('ressources') }}">Ressources</a>
                                 </li>

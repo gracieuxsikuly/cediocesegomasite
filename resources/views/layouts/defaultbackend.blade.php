@@ -18,6 +18,7 @@
         <!-- App Css-->
         <link href="{{asset('assets_backend/css/app.min.css')}}" id="app-style" rel="stylesheet" type="text/css" />
  @livewireStyles
+        @stack('styles')
     </head>
 
     <body data-sidebar="dark">

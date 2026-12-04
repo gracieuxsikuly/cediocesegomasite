@@ -16,6 +16,9 @@ use App\Livewire\Backend\MouvementFinancierCrud;
 use App\Livewire\Backend\ProfileEdit;
 use App\Livewire\Backend\SliderCrud;
 use App\Livewire\Backend\UserCrud;
+use App\Livewire\Backend\BlogPostCrud;
+use App\Livewire\Backend\BlogPostForm;
+use App\Livewire\Backend\BlogCategoryCrud;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FrontendShareController;
 use App\Livewire\Backend\NiyaMwezi;
@@ -32,6 +35,8 @@ use App\Livewire\Frontend\AboutLivewire;
 use App\Livewire\Frontend\RessourceLivewire;
 use App\Livewire\Frontend\Detailactivite;
 use App\Livewire\Frontend\EmissionRadioMariaLivewire;
+use App\Livewire\Frontend\BlogLivewire;
+use App\Livewire\Frontend\BlogDetailLivewire;
 
 Route::get('/', function () {
     return redirect()->route('acceuil');
@@ -100,6 +105,14 @@ Route::middleware([
         Route::get('/admin/caisse', MouvementFinancierCrud::class)
             ->middleware('role:admin,tresorerie,zelateur')
             ->name('caisse');
+
+    // Blog (publications)
+    Route::middleware('role:admin,user,activites_ressources,zelateur')->prefix('admin/blog')->group(function () {
+        Route::get('/', BlogPostCrud::class)->name('blog.admin');
+        Route::get('/nouveau', BlogPostForm::class)->name('blog.admin.create');
+        Route::get('/categories', BlogCategoryCrud::class)->name('blog.admin.categories');
+        Route::get('/{post}/modifier', BlogPostForm::class)->name('blog.admin.edit');
+    });
 });
 
 // Anciennes URLs medias (hors auth) — le dossier public/photovideo masque sinon Laravel
@@ -117,6 +130,8 @@ Route::get('/acceuil', Index::class)->name('acceuil');
        Route::get('/notre-gallerie-photo',GalerieLivewire::class)->name('galleriephoto');
    Route::get('/contact',ContactLivewire::class)->name('contact');
 Route::get('/detail-activite/{slug}',Detailactivite::class)->name('detailactivite');
+Route::get('/blog', BlogLivewire::class)->name('blog.index');
+Route::get('/blog/{slug}', BlogDetailLivewire::class)->name('blog.show');
 Route::get('/partage/galerie', [FrontendShareController::class, 'gallery'])->name('partage.galerie');
 Route::get('/partage/photo/{photo}', [FrontendShareController::class, 'photo'])->name('partage.photo');
 Route::get('/partage/ressource/{resource}', [FrontendShareController::class, 'resource'])->name('partage.ressource');
