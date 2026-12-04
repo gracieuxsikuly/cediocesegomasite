@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Livewire\Concerns\RecordsResourceViews;
 use Livewire\Component;
 use App\Models\Niamwezi;
 use App\Models\Activiteprogramme;
@@ -11,6 +12,8 @@ use App\Models\Slider;
 use App\Services\NiamweziActivationService;
 class Index extends Component
 {
+    use RecordsResourceViews;
+
     public $mois;
     public $designation;
 

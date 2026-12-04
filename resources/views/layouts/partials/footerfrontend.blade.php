@@ -21,14 +21,6 @@ l’action catholique.
                             </p>
                         </div>
                         <!-- Footer Social Links Start -->
-                        {{-- <div class="footer-social-links">
-                            <ul>
-                                <li><a href="#"><i class="fa-brands fa-facebook-f"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-x-twitter"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-linkedin-in"></i></a></li>
-                                <li><a href="#"><i class="fa-brands fa-instagram"></i></a></li>                                                                
-                            </ul>
-                        </div> --}}
                         <!-- Footer Social Links End -->
                         
                     </div>
@@ -52,20 +44,6 @@ l’action catholique.
                     <!-- About Links End -->
                 </div>
 
-                {{-- <div class="col-lg-3 col-md-4 col-6">
-                    <!-- About Links Start -->
-                    <div class="footer-links">
-                        <h3>our services</h3>
-                        <ul>
-                            <li><a href="#">support groups</a></li>
-                            <li><a href="#">special events</a></li>
-                            <li><a href="#">online services</a></li>
-                            <li><a href="#">pastoral care</a></li>
-                            <li><a href="#">sunday worship</a></li>
-                        </ul>
-                    </div>
-                    <!-- About Links End -->
-                </div> --}}
 
                 <div class="col-lg-6 col-md-6">
                     <!-- About Links Start -->
@@ -81,7 +59,6 @@ l’action catholique.
                                 <div class="footer-info-box-content">
                                     <p>(+243) 824 500 018| 990 378 202</p>
                                     <p>(+243) 995764961| 0819469877</p>
-                                    {{-- « croisadeucharistiquedgoma.org » --}}
                                 </div>                                
                             </div>
                             <!-- Footer Info Box End -->
@@ -120,9 +97,7 @@ l’action catholique.
                     <div class="col-lg-4 col-md-4">
                         <!-- Footer Copyright Start -->
                         <div class="footer-copyright-text">
-                            <p>Copyright @php
-                            echo date('Y');
-                            @endphp Croisade Eucharistique. Tout droit réservé.</p>
+                            <p>Copyright {{ date('Y') }} Croisade Eucharistique. Tout droit réservé.</p>
                         </div>
                         <!-- Footer Copyright End -->
                     </div>
@@ -136,9 +111,9 @@ l’action catholique.
             <span style="color: #888;">Développé par</span>
         </li>
         <li style="display: flex; align-items: center; gap: 8px;">
-            <a href="#" style="text-decoration: none; color: #2c5530; font-weight: 600; transition: color 0.3s;">
+            <span style="color: #2c5530; font-weight: 600;">
                 Gracieux Sikuly
-            </a>
+            </span>
             <span style="color: #666; font-size: 12px; display: flex; align-items: center; gap: 5px;">
                 <i class="fas fa-cross"></i>
                 Apostolat Croisé & Zelateur Diocésain

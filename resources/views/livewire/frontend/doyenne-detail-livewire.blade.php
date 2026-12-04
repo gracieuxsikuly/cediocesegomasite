@@ -94,7 +94,7 @@
                                 <p class="mb-2"><i class="fa-solid fa-location-dot"></i> {{ $paroisse->localisation }}</p>
                                 <p class="mb-2"><i class="fa-solid fa-user"></i> {{ $paroisse->responsable ?: 'Responsable non renseigne' }}</p>
                                 <p class="mb-2"><i class="fa-solid fa-people-group"></i> {{ number_format((int) $paroisse->total_membres, 0, ',', ' ') }} membres</p>
-                                <p class="mb-2"><i class="fa-solid fa-badge-check"></i> {{ $paroisse->fonction ? ucfirst($paroisse->fonction) : 'Fonction non renseignee' }}</p>
+                                <p class="mb-2"><i class="fa-solid fa-id-badge"></i> {{ $paroisse->fonction ? ucfirst($paroisse->fonction) : 'Fonction non renseignee' }}</p>
                                 <p class="mb-0"><i class="fa-solid fa-phone"></i> {{ $paroisse->contact ?: 'Contact non renseigne' }}</p>
                             </div>
                         </div>

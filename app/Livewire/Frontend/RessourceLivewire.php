@@ -2,31 +2,22 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Livewire\Concerns\RecordsResourceViews;
+use App\Models\Ressource;
 use Livewire\Component;
-   use Livewire\WithPagination;
-   use App\Models\Ressource;
+use Livewire\WithPagination;
 
 class RessourceLivewire extends Component
 {
+    use RecordsResourceViews;
     use WithPagination;
 
-    public function recordView($resourceId)
-    {
-        $sessionKey = 'resource_viewed_'.$resourceId;
-
-        if (session()->has($sessionKey)) {
-            return;
-        }
-
-        Ressource::whereKey($resourceId)->increment('nombre_vues');
-        session()->put($sessionKey, true);
-    }
+    protected $paginationTheme = 'bootstrap';
 
     public function render()
     {
-         $resources= Ressource::orderBy('created_at','DESC')->paginate(6);
-        return view('livewire.frontend.ressource-livewire',[
-             'resources'=>$resources,
+        return view('livewire.frontend.ressource-livewire', [
+            'resources' => Ressource::latest()->paginate(6),
         ])->layout('layouts.defaultfrontend', [
             'title' => 'Ressources spirituelles',
             'metaDescription' => 'Consultez, téléchargez et partagez les ressources spirituelles, documents, audios, vidéos et supports de la Croisade Eucharistique du Diocèse de Goma.',

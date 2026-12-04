@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicMedia;
 use Illuminate\Database\Eloquent\Model;
 
 class PhotoVideo extends Model
@@ -48,5 +49,16 @@ class PhotoVideo extends Model
             self::ORIGINE_AUTRE => 'Autre',
             default => 'Diocese',
         };
+    }
+
+    /** URL publique encodée (noms avec espaces/accents) du média. */
+    public function getMediaUrlAttribute(): ?string
+    {
+        return PublicMedia::encodedUrl($this->liens);
+    }
+
+    public function getIsVideoAttribute(): bool
+    {
+        return in_array(strtolower(pathinfo((string) $this->liens, PATHINFO_EXTENSION)), ['mp4', 'webm', 'mov', 'ogv'], true);
     }
 }

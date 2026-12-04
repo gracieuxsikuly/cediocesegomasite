@@ -5,11 +5,13 @@ namespace App\Livewire\Frontend;
 use App\Models\EmissionRadioMariaCommentaire;
 use App\Models\EmissionRadioMaria;
 use App\Models\Paroisse;
+use App\Livewire\Concerns\ThrottlesSubmissions;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class EmissionRadioMariaLivewire extends Component
 {
+    use ThrottlesSubmissions;
     use WithPagination;
 
     public $paroisseId = '';
@@ -43,11 +45,18 @@ class EmissionRadioMariaLivewire extends Component
 
     public function recordListen($emissionId)
     {
+        $this->skipRender();
+
+        // Une écoute par session : play/pause successifs ne gonflent pas le compteur.
+        $sessionKey = 'emission_listened_'.(int) $emissionId;
+        if (session()->has($sessionKey)) {
+            return;
+        }
+
         EmissionRadioMaria::whereKey($emissionId)
             ->where('statut', 'publie')
             ->increment('nombre_ecoutes');
-
-        $this->skipRender();
+        session()->put($sessionKey, true);
     }
 
     protected function rules()
@@ -61,6 +70,7 @@ class EmissionRadioMariaLivewire extends Component
     public function selectEmission($emissionId)
     {
         $this->emission = (string) $emissionId;
+        $this->dispatch('scroll-to', target: 'emission-featured-'.(int) $emissionId);
     }
 
     public function toggleLike($emissionId)
@@ -88,6 +98,7 @@ class EmissionRadioMariaLivewire extends Component
     public function addCommentaire($emissionId)
     {
         $this->validate();
+        $this->throttleSubmission('comment-radio', 'content');
 
         EmissionRadioMariaCommentaire::create([
             'emission_radio_maria_id' => $emissionId,

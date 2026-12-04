@@ -38,11 +38,11 @@
 
             <div class="row">
                 @forelse ($doyennes as $doyenne)
-                    <div class="col-xl-4 col-md-6">
+                    <div class="col-xl-4 col-md-6" wire:key="doyenne-{{ $doyenne->id }}">
                         <div class="blog-item wow fadeInUp h-100">
                             <div class="post-featured-image" data-cursor-text="Voir">
                                 <figure>
-                                    <img src="{{ asset('asset_frontend/images/about-us-img-3.jpg') }}" alt="{{ $doyenne->designation }}" style="height: 220px; width: 100%; object-fit: cover;">
+                                    <img src="{{ asset('asset_frontend/images/about-us-img-3.jpg') }}" alt="{{ $doyenne->designation }}" loading="lazy" style="height: 220px; width: 100%; object-fit: cover;">
                                 </figure>
                             </div>
                             <div class="post-item-body">
@@ -68,13 +68,13 @@
                     </div>
                 @endforelse
 
-                <div class="col-lg-12">
-                    @if(method_exists($doyennes, 'links'))
-                    <div class="page-pagination wow fadeInUp" data-wow-delay="0.5s">
-                        {{ $doyennes->links('livewire::bootstrap') }}
+                @if ($doyennes->hasPages())
+                    <div class="col-lg-12">
+                        <div class="page-pagination">
+                            {{ $doyennes->links('livewire::bootstrap') }}
+                        </div>
                     </div>
-                    @endif
-                </div>
+                @endif
             </div>
         </div>
     </div>

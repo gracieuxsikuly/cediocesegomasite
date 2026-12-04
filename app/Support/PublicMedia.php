@@ -155,6 +155,21 @@ class PublicMedia
         return asset($relativePath);
     }
 
+    /** Comme url(), mais encode chaque segment (espaces, apostrophes, accents...). */
+    public static function encodedUrl(?string $relativePath): ?string
+    {
+        if (! $relativePath) {
+            return null;
+        }
+
+        $relativePath = ltrim(str_replace('\\', '/', $relativePath), '/');
+        if (str_starts_with($relativePath, 'storage/')) {
+            $relativePath = substr($relativePath, strlen('storage/'));
+        }
+
+        return asset(implode('/', array_map('rawurlencode', explode('/', $relativePath))));
+    }
+
     public static function download(?string $relativePath, ?string $name = null): ?BinaryFileResponse
     {
         if (! self::exists($relativePath)) {

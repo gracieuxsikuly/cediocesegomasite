@@ -11,12 +11,12 @@ class FrontendShareController extends Controller
 {
     public function gallery()
     {
-        $photo = PhotoVideo::orderBy('id', 'desc')->first();
+        $photo = PhotoVideo::orderByDesc('id')->take(20)->get()->first(fn (PhotoVideo $media) => ! $media->is_video);
 
         return view('frontend.share-preview', [
             'title' => 'Galerie photos',
             'description' => 'Découvrez les photos des activités, célébrations et événements de la Croisade Eucharistique du Diocèse de Goma.',
-            'image' => $photo?->liens ? asset($photo->liens) : $this->defaultShareImage(),
+            'image' => $photo?->media_url ?? $this->defaultShareImage(),
             'url' => route('partage.galerie'),
             'backUrl' => route('galleriephoto'),
             'backLabel' => 'Voir toute la galerie',
@@ -31,7 +31,7 @@ class FrontendShareController extends Controller
         return view('frontend.share-preview', [
             'title' => $title,
             'description' => 'Photo partagée depuis la galerie officielle de la Croisade Eucharistique du Diocèse de Goma.',
-            'image' => asset($photo->liens),
+            'image' => $photo->is_video ? $this->defaultShareImage() : ($photo->media_url ?? $this->defaultShareImage()),
             'url' => route('partage.photo', ['photo' => $photo->id]),
             'backUrl' => route('galleriephoto'),
             'backLabel' => 'Voir la galerie',
@@ -51,7 +51,7 @@ class FrontendShareController extends Controller
             'backUrl' => route('ressources'),
             'backLabel' => 'Voir les ressources',
             'type' => 'article',
-            'fileUrl' => $resource->file ? asset($resource->file) : null,
+            'fileUrl' => $resource->file_url,
             'fileFormat' => $resource->formatressource,
         ]);
     }

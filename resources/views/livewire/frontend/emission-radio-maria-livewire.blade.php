@@ -35,7 +35,7 @@
                 @php
                     $latestShareTitle = 'Emission Radio Maria - Date : '.optional($latestEmission->date_emission)->format('d/m/Y').' - Paroisse : '.($latestEmission->paroisse->designation ?? 'N/A');
                     $latestShareDescription = \Illuminate\Support\Str::limit('Theme : '.$latestEmission->titre.'. '.strip_tags($latestEmission->description ?? ''), 160);
-                    $latestAudioUrl = asset($latestEmission->fichier_audio);
+                    $latestAudioUrl = \App\Support\PublicMedia::encodedUrl($latestEmission->fichier_audio);
                 @endphp
                 <div class="row align-items-center mb-5" id="emission-featured-{{ $latestEmission->id }}" wire:key="featured-emission-{{ $latestEmission->id }}-{{ md5($latestEmission->fichier_audio) }}">
                     <div class="col-lg-5">
@@ -79,7 +79,7 @@
                             @if($latestEmission->description)
                                 <p>{{ $latestEmission->description }}</p>
                             @endif
-                            <audio controls class="w-100 mt-3" src="{{ $latestAudioUrl }}" wire:key="featured-audio-{{ $latestEmission->id }}-{{ md5($latestEmission->fichier_audio) }}" wire:play="recordListen({{ $latestEmission->id }})">
+                            <audio controls preload="none" class="w-100 mt-3" src="{{ $latestAudioUrl }}" wire:key="featured-audio-{{ $latestEmission->id }}-{{ md5($latestEmission->fichier_audio) }}" wire:play="recordListen({{ $latestEmission->id }})">
                                 Votre navigateur ne supporte pas la lecture audio.
                             </audio>
                             <div class="mt-4">
@@ -90,19 +90,22 @@
                                 <form wire:submit.prevent="addCommentaire({{ $latestEmission->id }})" class="mb-4">
                                     <div class="row g-3">
                                         <div class="col-md-4">
-                                            <input type="text" class="form-control" wire:model.live="nom" placeholder="Votre nom">
+                                            <input type="text" class="form-control" wire:model="nom" maxlength="255" placeholder="Votre nom">
                                             @error('nom')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
                                         </div>
                                         <div class="col-md-8">
-                                            <textarea class="form-control" rows="3" wire:model.live="content" placeholder="Votre commentaire"></textarea>
+                                            <textarea class="form-control" rows="3" wire:model="content" maxlength="1000" placeholder="Votre commentaire"></textarea>
                                             @error('content')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
                                         </div>
                                         <div class="col-12">
-                                            <button type="submit" class="btn-default">Publier le commentaire</button>
+                                            <button type="submit" class="btn-default" wire:loading.attr="disabled">
+                                            <span wire:loading.remove wire:target="addCommentaire">Publier le commentaire</span>
+                                            <span wire:loading wire:target="addCommentaire">Envoi...</span>
+                                        </button>
                                         </div>
                                     </div>
                                 </form>
@@ -175,20 +178,20 @@
                     @php
                         $emissionShareTitle = 'Emission Radio Maria - Date : '.optional($emission->date_emission)->format('d/m/Y').' - Paroisse : '.($emission->paroisse->designation ?? 'N/A');
                         $emissionShareDescription = \Illuminate\Support\Str::limit('Theme : '.$emission->titre.'. '.strip_tags($emission->description ?? ''), 160);
-                        $emissionAudioUrl = asset($emission->fichier_audio);
+                        $emissionAudioUrl = \App\Support\PublicMedia::encodedUrl($emission->fichier_audio);
                     @endphp
                     <div class="col-lg-4 col-md-6" wire:key="emission-column-{{ $emission->id }}-{{ md5($emission->fichier_audio) }}">
                         <div class="sermons-item wow fadeInUp" id="emission-{{ $emission->id }}">
                             <div class="sermons-image">
                                 <figure>
-                                    <img src="{{ asset('asset_frontend/images/post-1.png') }}" alt="{{ $emission->titre }}">
+                                    <img src="{{ asset('asset_frontend/images/post-1.png') }}" alt="{{ $emission->titre }}" loading="lazy">
                                 </figure>
                                 <div class="sermons-meta">
                                     <h3>{{ optional($emission->date_emission)->format('d') }}</h3>
                                     <p>{{ optional($emission->date_emission)->translatedFormat('M') }}</p>
                                 </div>
                                 <div class="sermons-audio-icon">
-                                    <a href="{{ $emissionAudioUrl }}" target="_blank"><img src="{{ asset('asset_frontend/images/audio-play-icon.svg') }}" alt="Ecouter"></a>
+                                    <a href="{{ $emissionAudioUrl }}" target="_blank" rel="noopener"><img src="{{ asset('asset_frontend/images/audio-play-icon.svg') }}" alt="Ecouter"></a>
                                 </div>
                             </div>
                             <div class="sermons-body">
@@ -219,7 +222,7 @@
                                     </button>
                                     <button type="button" class="read-more-btn border-0 bg-transparent p-0" wire:click="selectEmission({{ $emission->id }})">Commenter</button>
                                 </div>
-                                <audio controls class="w-100 mt-3" src="{{ $emissionAudioUrl }}" wire:key="emission-audio-{{ $emission->id }}-{{ md5($emission->fichier_audio) }}" wire:play="recordListen({{ $emission->id }})">
+                                <audio controls preload="none" class="w-100 mt-3" src="{{ $emissionAudioUrl }}" wire:key="emission-audio-{{ $emission->id }}-{{ md5($emission->fichier_audio) }}" wire:play="recordListen({{ $emission->id }})">
                                     Votre navigateur ne supporte pas la lecture audio.
                                 </audio>
                             </div>
@@ -231,13 +234,13 @@
                     </div>
                 @endforelse
 
-                <div class="col-lg-12">
-                    @if(method_exists($emissions, 'links'))
-                    <div class="page-pagination wow fadeInUp" data-wow-delay="0.5s">
-                        {{ $emissions->links('livewire::bootstrap') }}
+                @if ($emissions->hasPages())
+                    <div class="col-lg-12">
+                        <div class="page-pagination">
+                            {{ $emissions->links('livewire::bootstrap') }}
+                        </div>
                     </div>
-                    @endif
-                </div>
+                @endif
             </div>
         </div>
     </div>
