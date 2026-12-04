@@ -9,7 +9,7 @@
 						<h1 class="text-anime-style-2" data-cursor="-opaque">Contactez nous</h1>
 						<nav class="wow fadeInUp">
 							<ol class="breadcrumb">
-								<li class="breadcrumb-item"><a href="{{ route('acceuil') }}">Accueil</a></li> {{-- Correction: acceuil -> accueil --}}
+								<li class="breadcrumb-item"><a href="{{ route('acceuil') }}">Accueil</a></li>
 								<li class="breadcrumb-item active" aria-current="page">contactez nous</li>
 							</ol>
 						</nav>
@@ -30,7 +30,7 @@
                     <div class="contact-information">
                         <!-- Contact Information Title Start -->
                         <div class="section-title">
-                               <h2 class="text-anime-style-2" data-cursor="-opaque"> <span>LA CROISADE EUCHARISTIQUE</span></h2> {{-- Correction: EUHARISTIQUE -> EUCHARISTIQUE --}}
+                               <h2 class="text-anime-style-2" data-cursor="-opaque"> <span>LA CROISADE EUCHARISTIQUE</span></h2>
                             <p class="wow fadeInUp" data-wow-delay="0.25s">Contactez pour plus d'Informations</p>
                         </div>
                         

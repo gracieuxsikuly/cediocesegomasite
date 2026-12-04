@@ -129,6 +129,59 @@
 	display: none;
 }
 
+/* Lecteur de ressources (modal) */
+.resource-viewer-modal .modal-title i{
+	color: var(--accent-color);
+}
+
+.resource-viewer-modal .social-share-box{
+	margin: 0 0 16px;
+}
+
+.resource-viewer-pdf{
+	display: block;
+	width: 100%;
+	height: 70vh;
+	min-height: 420px;
+	border: 1px solid var(--dark-divider-color);
+	border-radius: 8px;
+}
+
+.resource-viewer-video,
+.resource-viewer-image{
+	max-height: 70vh;
+}
+
+.sermons-title h2 a{
+	color: inherit;
+}
+
+/* Galerie : vidéo affichée comme vignette */
+.photo-gallery .gallery-video-thumb{
+	position: relative;
+	display: block;
+}
+
+.photo-gallery .gallery-video-thumb video{
+	width: 100%;
+	aspect-ratio: 1 / 0.85;
+	object-fit: cover;
+	display: block;
+	border-radius: 20px;
+	background: #000;
+}
+
+.photo-gallery .gallery-video-thumb .gallery-play{
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--white-color);
+	font-size: 42px;
+	pointer-events: none;
+}
+
 .share-preview-page{
 	min-height: 100vh;
 	display: flex;
@@ -671,7 +724,8 @@ header.main-header .header-sticky.active{
 }
 
 .main-menu ul li a:hover,
-.main-menu ul li a:focus{
+.main-menu ul li a:focus,
+.main-menu ul li a.active{
 	color: var(--accent-color);
 }
 
@@ -1244,7 +1298,7 @@ header.main-header .header-sticky.active{
 
 .highlighted-worship-image a{
 	display: block;
-	cursor: none;
+	cursor: pointer;
 	border-radius: 0px 0px 100px 0px;
 }
 
@@ -1308,7 +1362,7 @@ header.main-header .header-sticky.active{
 
 .worship-image a{
 	display: block;
-	cursor: none;
+	cursor: pointer;
 	border-radius: 0px 0px 50px 0px;
 }
 
@@ -1700,7 +1754,7 @@ header.main-header .header-sticky.active{
 
 .ministries-image a{
 	position: relative;
-	cursor: none;
+	cursor: pointer;
 }
 
 .ministries-image a::before{
@@ -1803,7 +1857,7 @@ header.main-header .header-sticky.active{
 
 .sermons-image a{
 	display: block;
-	cursor: none;
+	cursor: pointer;
 }
 
 .sermons-image figure a img{
@@ -2144,7 +2198,7 @@ header.main-header .header-sticky.active{
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	cursor: none;
+	cursor: pointer;
 }
 
 .video-play-button a:before{
@@ -2275,7 +2329,7 @@ header.main-header .header-sticky.active{
 .blog-item .post-featured-image a{
 	position: relative;
 	display: block;
-	cursor: none;
+	cursor: pointer;
 	overflow: hidden;
 }
 
@@ -3911,7 +3965,7 @@ header.main-header .header-sticky.active{
 
 .campaign-image a{
 	display: block;
-    cursor: none;
+    cursor: pointer;
 }
 
 .campaign-image a img{
@@ -4165,7 +4219,7 @@ header.main-header .header-sticky.active{
 }
 
 .campaign-gallery a{
-	cursor: none;
+	cursor: pointer;
 }
 
 .campaign-gallery figure{
@@ -4544,7 +4598,7 @@ header.main-header .header-sticky.active{
 }
 
 .page-gallery-box .photo-gallery a{
-	cursor: none;
+	cursor: pointer;
 }
 
 .page-gallery-box .photo-gallery figure{

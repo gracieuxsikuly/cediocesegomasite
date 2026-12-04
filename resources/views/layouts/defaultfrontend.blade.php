@@ -10,6 +10,8 @@
         $pageImage = $metaImage ?? asset('asset_frontend/images/logoce.png');
         $pageUrl = $metaUrl ?? url()->current();
         $pageType = $metaType ?? 'website';
+        $isHome = request()->routeIs('acceuil');
+        $isGallery = request()->routeIs('galleriephoto');
     @endphp
 	<!-- Meta -->
 	<meta charset="utf-8">
@@ -42,23 +44,23 @@
 	<!-- Google Fonts Css-->
 	<link rel="preconnect" href="https://fonts.googleapis.com/">
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet">
 	<!-- Bootstrap Css -->
 	<link href="{{asset('asset_frontend/css/bootstrap.min.css')}}" rel="stylesheet" media="screen">
 	<!-- SlickNav Css -->
 	<link href="{{asset('asset_frontend/css/slicknav.min.css')}}" rel="stylesheet">
+	@if($isHome)
 	<!-- Swiper Css -->
 	<link rel="stylesheet" href="{{asset('asset_frontend/css/swiper-bundle.min.css')}}">
+	@endif
 	<!-- Font Awesome Icon Css-->
 	<link href="{{asset('asset_frontend/css/all.css')}}" rel="stylesheet" media="screen">
 	<!-- Animated Css -->
 	<link href="{{asset('asset_frontend/css/animate.css')}}" rel="stylesheet">
+	@if($isGallery)
 	<!-- Magnific Popup Core Css File -->
 	<link rel="stylesheet" href="{{asset('asset_frontend/css/magnific-popup.css')}}">
-	<!-- Mouse Cursor Css File -->
-	<link rel="stylesheet" href="{{asset('asset_frontend/css/mousecursor.css')}}">
-    <!-- Audio Css File -->
-	<link rel="stylesheet" href="{{asset('asset_frontend/css/plyr.css')}}">
+	@endif
 	<!-- Main Custom Css -->
 	<link href="{{asset('asset_frontend/css/custom.css')}}" rel="stylesheet" media="screen">
     @livewireStyles
@@ -79,49 +81,41 @@
 	@include('layouts.partials.headerfrontend')
 	<!-- Header End -->
 
-    {{-- content --}}
     {{ $slot ?? '' }}
-    {{-- end content --}}
 
-    
     <!-- Footer Start -->
     @include('layouts.partials.footerfrontend')
     <!-- Footer End -->
+
+    @include('partials.resource-viewer-modal')
 
     <!-- Jquery Library File -->
     <script src="{{asset('asset_frontend/js/jquery-3.7.1.min.js')}}"></script>
     <!-- Bootstrap js file -->
     <script src="{{asset('asset_frontend/js/bootstrap.min.js')}}"></script>
-    <!-- Validator js file -->
-    <script src="{{asset('asset_frontend/js/validator.min.js')}}"></script>
-    <!-- SlickNav js file -->
+    <!-- SlickNav js file (menu mobile) -->
     <script src="{{asset('asset_frontend/js/jquery.slicknav.js')}}"></script>
-    <!-- Swiper js file -->
+    @if($isHome)
+    <!-- Swiper + compteurs : page d'accueil uniquement -->
     <script src="{{asset('asset_frontend/js/swiper-bundle.min.js')}}"></script>
-    <!-- Counter js file -->
     <script src="{{asset('asset_frontend/js/jquery.waypoints.min.js')}}"></script>
     <script src="{{asset('asset_frontend/js/jquery.counterup.min.js')}}"></script>
-    <!-- Magnific js file -->
+    @endif
+    @if($isGallery)
+    <!-- Magnific Popup : galerie uniquement -->
     <script src="{{asset('asset_frontend/js/jquery.magnific-popup.min.js')}}"></script>
+    @endif
     <!-- SmoothScroll -->
     <script src="{{asset('asset_frontend/js/SmoothScroll.js')}}"></script>
-    <!-- Parallax js -->
-    <script src="{{asset('asset_frontend/js/parallaxie.js')}}"></script>
-    <!-- MagicCursor js file -->
+    <!-- Animations de texte / images -->
     <script src="{{asset('asset_frontend/js/gsap.min.js')}}"></script>
-    {{-- <script src="{{asset('asset_frontend/js/magiccursor.js')}}"></script> --}}
-    <!-- Text Effect js file -->
     <script src="{{asset('asset_frontend/js/SplitText.js')}}"></script>
     <script src="{{asset('asset_frontend/js/ScrollTrigger.min.js')}}"></script>
-    <!-- YTPlayer js File -->
-    <script src="{{asset('asset_frontend/js/jquery.mb.YTPlayer.min.js')}}"></script>
-    <!-- Audio js File -->
-    <script src="{{asset('asset_frontend/js/plyr.js')}}"></script>
     <!-- Wow js file -->
     <script src="{{asset('asset_frontend/js/wow.js')}}"></script>
     <!-- Main Custom js file -->
     <script src="{{asset('asset_frontend/js/function.js')}}"></script>
-	<script src="{{asset('asset_frontend/demo.awaikenthemes.com/assets/js/theme-panel.js')}}"></script>
+    <script src="{{asset('asset_frontend/js/site.js')}}"></script>
     @livewireScripts
     @stack('scripts')
 </body>

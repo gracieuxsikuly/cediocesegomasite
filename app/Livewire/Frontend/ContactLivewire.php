@@ -2,25 +2,27 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Livewire\Concerns\ThrottlesSubmissions;
 use Livewire\Component;
-use Illuminate\Support\Facades\Mail;
 use App\Models\Contact;
 
 class ContactLivewire extends Component
 {
+    use ThrottlesSubmissions;
     public $name, $email, $subject, $message;
     public $successMessage = '';
 
     protected $rules = [
-        'name' => 'required|string|min:3',
-        'email' => 'required|email',
-        'subject' => 'required|string|min:3',
-        'message' => 'required|string|min:5',
+        'name' => 'required|string|min:3|max:255',
+        'email' => 'required|email|max:255',
+        'subject' => 'required|string|min:3|max:255',
+        'message' => 'required|string|min:5|max:5000',
     ];
 
     public function submitForm()
     {
         $this->validate();
+        $this->throttleSubmission('contact', 'message');
 
         // Enregistrement dans la base de données
         Contact::create([
@@ -29,15 +31,6 @@ class ContactLivewire extends Component
             'subject' => $this->subject,
             'message' => $this->message,
         ]);
-
-        // Envoi d'email (optionnel)
-        // Mail::raw($this->message, function ($mail) {
-        //     $mail->to('ton_email@exemple.com')
-        //          ->subject($this->subject)
-        //          ->from($this->email, $this->name);
-        // });
-
-        // Réinitialiser les champs
         $this->reset(['name', 'email', 'subject', 'message']);
         $this->successMessage = "Merci, ton message a été envoyé avec succès !";
     }

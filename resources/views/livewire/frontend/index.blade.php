@@ -333,7 +333,6 @@ eucharistique</p>
             <div class="row section-row">
                 <!-- Section Title Start -->
                 <div class="section-title">
-                    {{-- <h3 class="wow fadeInUp">LES ENGAGEMENTS(MAAGANO)</h3> --}}
                     <h2 class="text-anime-style-2" data-cursor="-opaque">LES ENGAGEMENTS(MAAGANO)<span></span></h2>
                 </div>
                 <!-- Section Title End -->
@@ -530,62 +529,11 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
 
             <div class="row">
                 @forelse ($activities as $activity)
-                     <div class="col-lg-4 col-md-6">
-                    <!-- Sermons Item Start -->
-                    <div class="sermons-item wow fadeInUp">
-                        <!-- Sermons Image Start -->
-                        <div class="sermons-image">
-                            <figure>
-                                <a href="#" class="image-anime" data-cursor-text="View">
-                                    <img src="{{ asset($activity->image1) }}" alt="">
-                                </a>
-                            </figure>
-                            <!-- Sermons Meta Start -->
-                            <div class="sermons-meta">
-                                @php
-                                    \Carbon\Carbon::setLocale('fr');
-                                    $date = \Carbon\Carbon::parse($activity->dateactivite);
-                                @endphp
-
-                                <h3>{{ $date->format('d') }}</h3>
-                                <p>{{ $date->translatedFormat('F') }}</p>
-                            </div>
-                            <!-- Sermons Meta End -->
-
-                            <div class="sermons-audio-icon">
-                                <a href="#"><img src="{{asset('asset_frontend/images/audio-play-icon.svg')}}" alt=""></a>
-                            </div>
-                        </div>
-                        <!-- Sermons Image End -->
-
-                        <!-- Sermons Body Start -->
-                        <div class="sermons-body">
-                            <!-- Sermons Title Start -->
-                            <div class="sermons-title">
-                                <h2>{{ Str::limit($activity->titre, 30) }}</h2>
-                            </div>
-                            <!-- Sermons Title End -->
-
-                            <!-- Sermons List Start -->
-                            <div class="sermons-list">
-                                <ul>
-                                    <li><i class="fa-solid fa-user"></i>Lieu : <span>{{ $activity->emplacement }}</span></li>
-                                    <li><i class="fa-solid fa-tag"></i>Categories : <span>{{ $activity->typeactivite }}</span></li>
-                                    <li><i class="fa-regular fa-calendar-days"></i>Date & Heure : <span>{{ $date->translatedFormat('F') }} {{ $date->format('d') }} - on {{ $activity->start_time }} - {{ $activity->end_time }}</span></li>
-                                </ul>
-                            </div>
-                            {{-- buton voir --}}
-                            <div class="sermons-footer">
-                                <a href="{{ route('detailactivite', ['slug'=>$activity->slug]) }}" class="btn-default">Voir Plus</a>
-                            </div>
-                            <!-- Sermons List End -->
-                        </div>
-                        <!-- Sermons Body End -->
-                    </div>
-                    <!-- Sermons Item End -->
-                </div>
+                    @include('partials.activity-card', ['activity' => $activity])
                 @empty
-                    <p>Aucune activité pour le moment</p>
+                    <div class="col-12">
+                        <p class="text-center text-muted">Aucune activité pour le moment.</p>
+                    </div>
                 @endforelse
                
             </div>
@@ -619,11 +567,6 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
                         </div>
                         <!-- Section Title End -->
 
-                        {{-- <!-- Verse Church Btn Start -->
-                        <div class="verse-church-btn wow fadeInUp" data-wow-delay="0.5s">
-                            <a href="#" class="btn-default">donate now</a>
-                        </div> --}}
-                        <!-- Verse Church Btn End -->
                     </div>
                     <!-- Verse Church Content End -->
                 </div>
@@ -632,83 +575,6 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
     </div>
     <!-- Verse Church Section End -->
 
-    <!-- Donate Now Section Start -->
-    {{-- <div class="donate-now parallaxie">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-6 col-md-4">
-                    <div class="intro-video-box">
-                        <!-- Video Play Button Start -->
-                        <div class="video-play-button">
-                            <a href="https://www.youtube.com/watch?v=Y-x0efG1seA" class="popup-video" data-cursor-text="Play">
-                                <i class="fa-solid fa-play"></i>
-                            </a>
-                        </div>
-                        <!-- Video Play Button End -->
-                    </div>
-                </div>
-
-                <div class="col-lg-6 col-md-8">
-                    <!-- Donate Box Start -->
-                    <div class="donate-box">
-                        <!-- Section Title Start -->
-                        <div class="section-title">
-                            <h3 class="wow fadeInUp">donate now</h3>
-                            <h2 class="text-anime-style-2" data-cursor="-opaque">Support <span>Our Mission</span></h2>
-                            <p class="wow fadeInUp" data-wow-delay="0.25s">Your generous support enables to continue its mission of spreading God's love and serving our community.</p>
-                        </div>
-                        <!-- Section Title End -->
-
-                        <div class="donate-form wow fadeInUp" data-wow-delay="0.5s">
-                            <form id="donateForm" action="#" method="POST">
-                                <div class="form-group mb-4">
-                                    <input type="text" name="text" class="form-control" placeholder="donate now ..." required>
-                                </div>
-
-                                <fieldset class="donate-value-box">                                  
-                                    <div class="donate-value">
-                                        <input type="radio" id="value1" name="value" value="value1" checked>
-                                        <label for="value1">$ 100.00</label>
-                                      </div>
-                                    
-                                      <div class="donate-value">
-                                        <input type="radio" id="value2" name="value" value="value2">
-                                        <label for="value2">$ 200.00</label>
-                                      </div>
-                                    
-                                      <div class="donate-value">
-                                        <input type="radio" id="value3" name="value" value="value3">
-                                        <label for="value3">$ 300.00</label>
-                                      </div>
-                                      
-                                      <div class="donate-value">
-                                          <input type="radio" id="value4" name="value" value="value4">
-                                          <label for="value4">$ 400.00</label>
-                                      </div>
-                                      
-                                      <div class="donate-value">
-                                          <input type="radio" id="value5" name="value" value="value5">
-                                          <label for="value5">$ 500.00</label>
-                                      </div>
-                                      
-                                      <div class="donate-value">
-                                          <input type="radio" id="value6" name="value" value="value6">
-                                          <label for="value6">$ 600.00</label>
-                                      </div>
-                                </fieldset>
-
-                                <div class="form-group-btn">
-                                    <button type="submit" class="btn-default">donate now</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    <!-- Donate Box End -->
-                </div>
-            </div>
-        </div>
-    </div> --}}
-    <!-- Donate Now Section End -->
 
     <!-- Our Blog Start -->
     <div class="our-blog">
@@ -725,188 +591,16 @@ kupenda na kuheshimu Mama Bikira Maria, Malkia wa Croisade Eucharistia.</p>
             </div>
 
             <div class="row">
-    @forelse ($resources as $resource)
-    <div class="col-lg-4 col-md-6">
-        <!-- Blog Item Start -->
-        <div class="blog-item wow fadeInUp">
-            <!-- Post Featured Image Start-->
-            <div class="post-featured-image" data-cursor-text="View">
-                <figure>
-                    <a href="#" class="image-anime" data-bs-toggle="modal" data-bs-target="#resourceModal{{ $resource->id }}">
-                        <!-- Toujours afficher post-1.png -->
-                        <img src="{{ asset('asset_frontend/images/post-1.png') }}" alt="{{ $resource->titre }}">
-                    </a>
-                </figure>
-            </div>
-            <!-- Post Featured Image End -->
-
-            <!-- Post Item Body Start -->
-            <div class="post-item-body">
-                <h2><a href="#" data-bs-toggle="modal" data-bs-target="#resourceModal{{ $resource->id }}">{{ $resource->titre }}</a></h2>
-            </div>
-            <!-- Post Item Body End-->
-
-            <!-- Post Item Footer Start-->
-            <div class="post-item-footer">
-                <!-- Badge pour le type de ressource -->
-                <span class="badge 
-                    @if($resource->formatressource === 'pdf') bg-danger
-                    @elseif($resource->formatressource === 'audio') bg-success
-                    @elseif($resource->formatressource === 'video') bg-primary
-                    @elseif($resource->formatressource === 'image') bg-info
-                    @else bg-secondary
-                    @endif
-                ">
-                    <i class="fas 
-                        @if($resource->formatressource === 'pdf') fa-file-pdf
-                        @elseif($resource->formatressource === 'audio') fa-file-audio
-                        @elseif($resource->formatressource === 'video') fa-file-video
-                        @elseif($resource->formatressource === 'image') fa-file-image
-                        @else fa-file
-                        @endif
-                    "></i>
-                    {{ strtoupper($resource->formatressource ?? 'file') }}
-                </span>
-                
-                <a href="#" class="read-more-btn" data-bs-toggle="modal" data-bs-target="#resourceModal{{ $resource->id }}">Lire plus</a>
-            </div>
-            <!-- Post Item Footer End-->
-        </div>
-        <!-- Blog Item End -->
-    </div>
-
-    <!-- Modal pour la ressource -->
-    <div class="modal fade" id="resourceModal{{ $resource->id }}" tabindex="-1" aria-labelledby="resourceModalLabel{{ $resource->id }}" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="resourceModalLabel{{ $resource->id }}">
-                        <i class="fas 
-                            @if($resource->formatressource === 'pdf') fa-file-pdf text-danger
-                            @elseif($resource->formatressource === 'audio') fa-file-audio text-success
-                            @elseif($resource->formatressource === 'video') fa-file-video text-primary
-                            @elseif($resource->formatressource === 'image') fa-file-image text-info
-                            @else fa-file text-secondary
-                            @endif
-                        "></i>
-                        {{ $resource->title }}
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                @forelse ($resources as $resource)
+                    @include('partials.resource-card', ['resource' => $resource])
+                @empty
+                    <div class="col-12">
+                        <p class="text-center text-muted">Aucune ressource pour le moment.</p>
+                    </div>
+                @endforelse
+                <div class="col-12 text-center">
+                    <a href="{{ route('ressources') }}" class="btn-default">Toutes les ressources</a>
                 </div>
-                <div class="modal-body">
-                    @if($resource->file)
-                        @php
-                            $fileExtension = strtolower(pathinfo($resource->file, PATHINFO_EXTENSION));
-                            $fileName = basename($resource->file);
-                        @endphp
-                        
-                        <!-- PDF Viewer -->
-                        @if($fileExtension === 'pdf')
-                            <div class="pdf-viewer">
-                                <embed src="{{ asset($resource->file) }}#toolbar=1&navpanes=1" 
-                                       type="application/pdf" 
-                                       width="100%" 
-                                       height="500px"
-                                       class="rounded border">
-                            </div>
-                        
-                        <!-- Audio Player -->
-                        @elseif(in_array($fileExtension, ['mp3', 'wav', 'ogg', 'm4a']))
-                            <div class="audio-player">
-                                <div class="d-flex align-items-center gap-3 bg-light p-3 rounded">
-                                    <div class="flex-shrink-0">
-                                        <i class="fas fa-music fa-2x text-primary"></i>
-                                    </div>
-                                    <div class="flex-grow-1">
-                                        <audio controls class="w-100">
-                                            <source src="{{ asset($resource->file) }}" 
-                                                    type="audio/{{ $fileExtension }}">
-                                            Votre navigateur ne supporte pas la lecture audio.
-                                        </audio>
-                                    </div>
-                                </div>
-                            </div>
-                        
-                        <!-- Video Player -->
-                        @elseif(in_array($fileExtension, ['mp4', 'webm', 'ogg', 'mov', 'avi']))
-                            <div class="video-player text-center">
-                                <video controls width="100%" class="rounded" style="max-height: 400px;">
-                                    <source src="{{ asset($resource->file) }}" 
-                                            type="video/{{ $fileExtension }}">
-                                    Votre navigateur ne supporte pas la lecture vidéo.
-                                </video>
-                            </div>
-                        
-                        <!-- Image Preview -->
-                        @elseif(in_array($fileExtension, ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp']))
-                            <div class="text-center">
-                                <img src="{{ asset($resource->file) }}" 
-                                     alt="{{ $resource->title }}" 
-                                     class="img-fluid rounded" 
-                                     style="max-height: 500px;">
-                            </div>
-                        
-                        <!-- Other file types -->
-                        @else
-                            <div class="text-center py-4">
-                                <i class="fas fa-file fa-3x text-secondary mb-3"></i>
-                                <p class="text-muted">Aperçu non disponible pour ce type de fichier</p>
-                                <p class="small text-muted">Fichier: {{ $fileName }}</p>
-                            </div>
-                        @endif
-                        
-                        <!-- Download button -->
-                        <div class="mt-3 d-flex justify-content-between align-items-center">
-                            <small class="text-muted">
-                                <i class="fas 
-                                    @if($fileExtension === 'pdf') fa-file-pdf text-danger
-                                    @elseif(in_array($fileExtension, ['mp4', 'webm', 'ogg', 'mov', 'avi'])) fa-file-video text-primary
-                                    @elseif(in_array($fileExtension, ['mp3', 'wav', 'ogg', 'm4a'])) fa-file-audio text-success
-                                    @elseif(in_array($fileExtension, ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'])) fa-file-image text-info
-                                    @else fa-file text-secondary
-                                    @endif
-                                "></i>
-                                {{ $fileName }}
-                            </small>
-                            <a href="{{ asset($resource->file) }}" 
-                               download 
-                               class="btn btn-sm btn-outline-primary">
-                                <i class="fas fa-download"></i> Télécharger
-                            </a>
-                        </div>
-                        
-                        {{-- <!-- Description -->
-                        @if($resource->description)
-                            <div class="mt-3 p-3 bg-light rounded">
-                                <h6>Description:</h6>
-                                <p class="mb-0">{{ $resource->description }}</p>
-                            </div>
-                        @endif --}}
-                        
-                    @else
-                        <div class="alert alert-warning text-center">
-                            <i class="fas fa-exclamation-triangle"></i> Aucun fichier associé à cette ressource.
-                        </div>
-                    @endif
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-                    @if($resource->file)
-                        <a href="{{ asset($resource->file) }}" 
-                           download 
-                           class="btn btn-primary">
-                            <i class="fas fa-download"></i> Télécharger
-                        </a>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-@empty
-    <div class="col-12">
-        <p class="text-center text-muted">Aucune ressource</p>
-    </div>
-@endforelse
             </div>
         </div>
     </div>

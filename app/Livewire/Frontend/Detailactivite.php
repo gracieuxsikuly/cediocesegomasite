@@ -5,10 +5,12 @@ namespace App\Livewire\Frontend;
 use App\Models\Activiteprogramme;
 use App\Models\Commentaire;
 use Illuminate\Support\Str;
+use App\Livewire\Concerns\ThrottlesSubmissions;
 use Livewire\Component;
 
 class Detailactivite extends Component
 {
+    use ThrottlesSubmissions;
     public $slug;
     public $activityId;
     public $nom = '';
@@ -57,6 +59,7 @@ class Detailactivite extends Component
     public function addCommentaire()
     {
         $this->validate();
+        $this->throttleSubmission('comment-activite', 'content');
 
         Commentaire::create([
             'nom' => $this->nom,

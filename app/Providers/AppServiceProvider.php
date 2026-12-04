@@ -2,12 +2,12 @@
 
 namespace App\Providers;
 
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
-use Illuminate\Support\Facades\Schema;
 class AppServiceProvider extends ServiceProvider
 {
-    
     /**
      * Register any application services.
      */
@@ -21,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-          Schema::defaultStringLength(191);
+        Schema::defaultStringLength(191);
+
+        // Mois et jours en français partout (translatedFormat, diffForHumans...).
+        Carbon::setLocale('fr');
     }
 }

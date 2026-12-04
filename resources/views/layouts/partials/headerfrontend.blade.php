@@ -60,19 +60,19 @@
 					<div class="collapse navbar-collapse main-menu">
                         <div class="nav-menu-wrapper">
                             <ul class="navbar-nav mr-auto" id="menu">
-                                <li class="nav-item"><a class="nav-link" href="{{ route('acceuil') }}">Acceuil</a>
+                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('acceuil') ? 'active' : '' }}" href="{{ route('acceuil') }}">Acceuil</a>
                                 </li>                                
-                                 <li class="nav-item"><a class="nav-link" href="{{ route('aboutus') }}">A propos</a></li>
-                                <li class="nav-item"><a class="nav-link" href="{{ route('doyennes') }}">Doyennés</a></li>
+                                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('aboutus') ? 'active' : '' }}" href="{{ route('aboutus') }}">A propos</a></li>
+                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('doyennes', 'doyennes.show') ? 'active' : '' }}" href="{{ route('doyennes') }}">Doyennés</a></li>
                                
-                                <li class="nav-item"><a class="nav-link" href="{{ route('activites') }}">Activités</a>
+                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('activites', 'detailactivite') ? 'active' : '' }}" href="{{ route('activites') }}">Activités</a>
                                 </li>
-                                 <li class="nav-item"><a class="nav-link" href="{{ route('ressources') }}">Ressources</a>
+                                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('ressources') ? 'active' : '' }}" href="{{ route('ressources') }}">Ressources</a>
                                 </li>
-                                                                <li class="nav-item"><a class="nav-link" href="{{ route('emissions.radio-maria.frontend') }}">Radio Maria</a></li>
-                                  <li class="nav-item"><a class="nav-link" href="{{ route('galleriephoto') }}">Galerie</a>
+                                                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('emissions.radio-maria.frontend') ? 'active' : '' }}" href="{{ route('emissions.radio-maria.frontend') }}">Radio Maria</a></li>
+                                  <li class="nav-item"><a class="nav-link {{ request()->routeIs('galleriephoto') ? 'active' : '' }}" href="{{ route('galleriephoto') }}">Galerie</a>
                                 </li>
-                                <li class="nav-item"><a class="nav-link" href="{{ route('contact') }}">Contact</a></li>
+                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Contact</a></li>
                                 <li class="nav-item highlighted-menu"><a class="nav-link" href="{{ route('login') }}">Connexion</a></li>
                             </ul>
                         </div>

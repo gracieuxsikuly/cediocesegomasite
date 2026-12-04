@@ -88,7 +88,7 @@
                                     </div>
                                 @endif
                             </div>
-                            <p style="text-align: justify;">{{ $activity->description }}</p>
+                            <p style="text-align: justify;">{!! nl2br(e($activity->description)) !!}</p>
                         </div>
                     </div>
                 </div>
@@ -127,19 +127,22 @@
                             <form wire:submit.prevent="addCommentaire">
                                 <div class="row g-3">
                                     <div class="col-md-4">
-                                        <input type="text" class="form-control" wire:model.live="nom" placeholder="Votre nom">
+                                        <input type="text" class="form-control" wire:model="nom" maxlength="255" placeholder="Votre nom">
                                         @error('nom')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
                                     <div class="col-md-8">
-                                        <textarea class="form-control" rows="3" wire:model.live="content" placeholder="Votre commentaire"></textarea>
+                                        <textarea class="form-control" rows="3" wire:model="content" maxlength="1000" placeholder="Votre commentaire"></textarea>
                                         @error('content')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
                                     <div class="col-12">
-                                        <button type="submit" class="btn-default">Publier le commentaire</button>
+                                        <button type="submit" class="btn-default" wire:loading.attr="disabled">
+                                            <span wire:loading.remove wire:target="addCommentaire">Publier le commentaire</span>
+                                            <span wire:loading wire:target="addCommentaire">Envoi...</span>
+                                        </button>
                                     </div>
                                 </div>
                             </form>
