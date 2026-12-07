@@ -53,20 +53,6 @@
                 </article>
             @endif
 
-            {{-- Partage de la page du blog --}}
-            <div class="blog-share-bar wow fadeInUp">
-                <div>
-                    <strong>Faites connaître nos publications</strong>
-                    <span>Partagez le blog de la Croisade Eucharistique avec vos proches.</span>
-                </div>
-                @include('partials.social-share-buttons', [
-                    'shareUrl' => route('blog.index'),
-                    'shareTitle' => 'Blog de la Croisade Eucharistique — Diocèse de Goma',
-                    'shareDescription' => 'Actualités, réflexions et témoignages',
-                    'shareLabel' => 'Partager le blog',
-                ])
-            </div>
-
             <div class="row">
                 {{-- Liste des articles --}}
                 <div class="col-lg-8">
