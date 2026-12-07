@@ -4,7 +4,7 @@ namespace App\Livewire\Frontend;
 
 use App\Models\BlogPost;
 use App\Support\BlogSidebar;
-use App\Support\HtmlSanitizer;
+use App\Support\BlogContentRenderer;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
@@ -41,16 +41,15 @@ class BlogDetailLivewire extends Component
             ->take(3)
             ->get();
 
-        // Les repères [photo1]…[photo4] deviennent des photos ; celles non placées vont en galerie.
-        [$contenu, $placed] = $post->contentWithPhotos(HtmlSanitizer::clean($post->contenu));
-        $gallery = array_values(array_diff_key($post->photos, array_flip($placed)));
+        // Photos placées dans le texte, citations et listes mises en forme ; le reste en galerie.
+        $rendered = BlogContentRenderer::render($post);
 
         $description = $post->meta_description ?: Str::limit($post->resume, 160);
 
         return view('livewire.frontend.blog-detail-livewire', [
             'post' => $post,
-            'contenu' => $contenu,
-            'gallery' => $gallery,
+            'contenu' => $rendered['html'],
+            'gallery' => $rendered['gallery'],
             'previous' => $previous,
             'next' => $next,
             'related' => $related,

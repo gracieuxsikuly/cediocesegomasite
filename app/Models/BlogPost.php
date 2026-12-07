@@ -17,7 +17,7 @@ class BlogPost extends Model
 
     protected $fillable = [
         'blog_category_id', 'user_id', 'titre', 'slug', 'extrait', 'contenu',
-        'image_couverture', 'legende_image', 'images', 'tags', 'meta_description',
+        'image_couverture', 'legende_image', 'images', 'fichier_pdf', 'fichier_pdf_nom', 'tags', 'meta_description',
         'statut', 'publie_le', 'en_vedette', 'nombre_vues',
     ];
 
@@ -104,6 +104,7 @@ class BlogPost extends Model
                 'path' => $photo['path'],
                 'url' => PublicMedia::encodedUrl($photo['path']),
                 'legende' => $photo['legende'] ?? null,
+                'portrait' => static::isPortrait($photo['path']),
             ];
         }
         ksort($photos);
@@ -111,42 +112,47 @@ class BlogPost extends Model
         return $photos;
     }
 
-    /**
-     * Remplace les repères [photo1]…[photo4] du contenu (déjà nettoyé) par les photos.
-     *
-     * @return array{0:string, 1:array<int,int>} le HTML et les numéros de photos placées
-     */
-    public function contentWithPhotos(string $html): array
+    /** Document PDF joint (facultatif). */
+    public function getPdfUrlAttribute(): ?string
     {
-        $photos = $this->photos;
-        $used = [];
+        return $this->fichier_pdf ? PublicMedia::encodedUrl($this->fichier_pdf) : null;
+    }
 
-        $figure = function (int $numero) use ($photos, &$used): string {
-            if (! isset($photos[$numero])) {
-                return '';
-            }
-            $used[$numero] = $numero;
-            $photo = $photos[$numero];
-            $alt = e($photo['legende'] ?: $this->titre);
-            $caption = $photo['legende'] ? '<figcaption>'.e($photo['legende']).'</figcaption>' : '';
+    /** Nom affiché et proposé au téléchargement, toujours terminé par .pdf. */
+    public function getPdfNameAttribute(): ?string
+    {
+        if (! $this->fichier_pdf) {
+            return null;
+        }
+        $name = trim((string) $this->fichier_pdf_nom) ?: Str::limit(static::slugify($this->titre), 80, '').'.pdf';
 
-            return '<figure class="blog-inline-photo"><img src="'.e($photo['url']).'" alt="'.$alt.'" loading="lazy">'.$caption.'</figure>';
-        };
+        return Str::endsWith(Str::lower($name), '.pdf') ? $name : $name.'.pdf';
+    }
 
-        // Repère seul dans son paragraphe : on remplace tout le paragraphe.
-        $html = preg_replace_callback(
-            '#<p[^>]*>\s*\[\s*photo\s*([1-9])\s*\]\s*</p>#iu',
-            fn ($m) => $figure((int) $m[1]),
-            $html
-        );
-        // Repère au milieu d'un texte.
-        $html = preg_replace_callback(
-            '#\[\s*photo\s*([1-9])\s*\]#iu',
-            fn ($m) => $figure((int) $m[1]),
-            $html
-        );
+    /** Taille lisible du PDF (ex. « 1,2 Mo »). */
+    public function getPdfSizeAttribute(): ?string
+    {
+        $bytes = $this->fichier_pdf ? @filesize(public_path($this->fichier_pdf)) : false;
+        if (! $bytes) {
+            return null;
+        }
 
-        return [$html, array_values($used)];
+        return $bytes >= 1048576
+            ? number_format($bytes / 1048576, 1, ',', ' ').' Mo'
+            : max(1, (int) round($bytes / 1024)).' Ko';
+    }
+
+    /** Photo plus haute que large (sert à choisir la mise en page). */
+    public static function isPortrait(string $path): bool
+    {
+        static $cache = [];
+
+        if (! array_key_exists($path, $cache)) {
+            $size = @getimagesize(public_path($path));
+            $cache[$path] = $size ? $size[1] > $size[0] * 1.05 : false;
+        }
+
+        return $cache[$path];
     }
 
     /** Retire les repères [photoN] d'un texte brut (résumé, temps de lecture). */
@@ -168,7 +174,9 @@ class BlogPost extends Model
     /** Résumé : l'extrait saisi, sinon le début du contenu. */
     public function getResumeAttribute(): string
     {
-        $text = $this->extrait ?: static::stripPhotoMarkers(html_entity_decode(strip_tags($this->contenu ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        // Espace après chaque bloc pour ne pas coller les mots (« spectacleAu cours »).
+        $html = preg_replace('#</(p|h[1-6]|li|blockquote|div|pre)>|<br\s*/?>#i', '$0 ', $this->contenu ?? '');
+        $text = $this->extrait ?: static::stripPhotoMarkers(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 
         return Str::limit(trim(preg_replace('/\s+/u', ' ', $text)), 180);
     }

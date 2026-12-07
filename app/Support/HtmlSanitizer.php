@@ -27,6 +27,8 @@ class HtmlSanitizer
         'td' => ['colspan', 'rowspan'],
         'th' => ['colspan', 'rowspan'],
         'ol' => ['start'],
+        // Quill 2 marque les listes à puces par data-list="bullet" (à conserver pour l'éditeur).
+        'li' => ['data-list'],
         '*' => ['class'],
     ];
 

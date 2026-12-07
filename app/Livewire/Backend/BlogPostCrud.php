@@ -77,6 +77,7 @@ class BlogPostCrud extends Component
         }
 
         PublicMedia::delete($post->image_couverture);
+        PublicMedia::delete($post->fichier_pdf);
         foreach ($post->photos as $photo) {
             PublicMedia::delete($photo['path']);
         }
