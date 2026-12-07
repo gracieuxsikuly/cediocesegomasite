@@ -31,6 +31,18 @@ class BlogPostForm extends Component
     public $currentImage = null;
     public $removeImage = false;
 
+    /** Photos supplémentaires enregistrées : [numéro 1-4 => ['path' => ..., 'legende' => ...]]. */
+    public array $photos = [];
+
+    /** Nouvelles photos envoyées, par numéro (1-4). */
+    public array $newPhotos = [];
+
+    /** Légendes des photos supplémentaires, par numéro. */
+    public array $photoLegendes = [];
+
+    /** Numéros des photos enregistrées à supprimer à l'enregistrement. */
+    public array $removedPhotos = [];
+
     /** Image insérée dans le corps de l'article depuis l'éditeur. */
     public $editorImage = null;
 
@@ -44,8 +56,12 @@ class BlogPostForm extends Component
                 'titre', 'slug', 'extrait', 'contenu', 'tags', 'meta_description', 'legende_image', 'en_vedette',
             ]));
             $this->blog_category_id = $post->blog_category_id ?? '';
-            $this->publie_le = $post->publie_le?->format('Y-m-d\TH:i') ?? '';
+            $this->publie_le = $post->publie_le_local?->format('Y-m-d\TH:i') ?? '';
             $this->currentImage = $post->image_couverture;
+            foreach ($post->photos as $numero => $photo) {
+                $this->photos[$numero] = ['path' => $photo['path'], 'legende' => $photo['legende']];
+                $this->photoLegendes[$numero] = $photo['legende'] ?? '';
+            }
             $this->slugTouched = true;
         }
     }
@@ -77,6 +93,9 @@ class BlogPostForm extends Component
             'publie_le' => 'nullable|date',
             'en_vedette' => 'boolean',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'newPhotos' => 'array|max:'.BlogPost::MAX_PHOTOS,
+            'newPhotos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'photoLegendes.*' => 'nullable|string|max:255',
         ];
     }
 
@@ -85,7 +104,34 @@ class BlogPostForm extends Component
         'contenu.required' => 'Le contenu de l\'article est vide.',
         'image.image' => 'La couverture doit être une image.',
         'image.max' => 'La couverture ne doit pas dépasser 5 Mo.',
+        'newPhotos.*.image' => 'Le fichier doit être une image.',
+        'newPhotos.*.mimes' => 'Formats acceptés : JPG, PNG, WEBP.',
+        'newPhotos.*.max' => 'Une photo ne doit pas dépasser 5 Mo.',
     ];
+
+    /** Retire une photo supplémentaire (supprimée du serveur à l'enregistrement). */
+    public function removePhoto(int $numero): void
+    {
+        unset($this->newPhotos[$numero]);
+        if (isset($this->photos[$numero])) {
+            $this->removedPhotos[$numero] = $numero;
+        }
+        $this->resetValidation('newPhotos.'.$numero);
+    }
+
+    /** Annule le retrait d'une photo enregistrée. */
+    public function restorePhoto(int $numero): void
+    {
+        unset($this->removedPhotos[$numero]);
+    }
+
+    /** Publie immédiatement un article programmé (date de publication = maintenant). */
+    public function publishNow()
+    {
+        $this->publie_le = '';
+
+        return $this->save(BlogPost::STATUT_PUBLIE);
+    }
 
     /** Appelé par l'éditeur après l'envoi d'une image : renvoie son URL publique. */
     public function storeEditorImage(): ?string
@@ -119,7 +165,10 @@ class BlogPostForm extends Component
             return null;
         }
 
-        $publieLe = $this->publie_le ? Carbon::parse($this->publie_le) : null;
+        // La date est saisie à l'heure de Goma ; elle est stockée dans le fuseau de l'application (UTC).
+        $publieLe = $this->publie_le
+            ? Carbon::parse($this->publie_le, config('app.local_timezone', config('app.timezone')))->setTimezone(config('app.timezone'))
+            : null;
         if ($statut === BlogPost::STATUT_PUBLIE && ! $publieLe) {
             $publieLe = now();
         }
@@ -146,6 +195,8 @@ class BlogPostForm extends Component
             $data['image_couverture'] = null;
         }
 
+        $data['images'] = $this->storePhotos();
+
         if ($this->post) {
             $this->post->update($data);
         } else {
@@ -153,10 +204,39 @@ class BlogPostForm extends Component
         }
 
         session()->flash('message', $statut === BlogPost::STATUT_PUBLIE
-            ? ($publieLe->isFuture() ? 'Article programmé pour le '.$publieLe->translatedFormat('d F Y à H:i').'.' : 'Article publié avec succès.')
+            ? ($publieLe->isFuture()
+                ? 'Article programmé : il sera visible sur le site le '.$publieLe->copy()->setTimezone(config('app.local_timezone'))->translatedFormat('d F Y à H:i').'.'
+                : 'Article publié avec succès. Il est visible sur le site.')
             : 'Brouillon enregistré.');
 
         return $this->redirectRoute('blog.admin.edit', ['post' => $this->post], navigate: false);
+    }
+
+    /** Enregistre / remplace / supprime les photos supplémentaires et renvoie la liste à stocker. */
+    private function storePhotos(): ?array
+    {
+        $images = [];
+
+        for ($numero = 1; $numero <= BlogPost::MAX_PHOTOS; $numero++) {
+            $existing = $this->photos[$numero]['path'] ?? null;
+            $upload = $this->newPhotos[$numero] ?? null;
+            $path = $existing;
+
+            if ($upload) {
+                PublicMedia::delete($existing);
+                $path = PublicMedia::store($upload, 'uploads/blog/photos', 'photo-'.$numero.'-'.$upload->getClientOriginalName());
+            } elseif (isset($this->removedPhotos[$numero])) {
+                PublicMedia::delete($existing);
+                $path = null;
+            }
+
+            if ($path) {
+                $legende = trim((string) ($this->photoLegendes[$numero] ?? ''));
+                $images[$numero] = ['path' => $path, 'legende' => $legende !== '' ? $legende : null];
+            }
+        }
+
+        return $images ?: null;
     }
 
     private function normalizeTags(?string $tags): ?string

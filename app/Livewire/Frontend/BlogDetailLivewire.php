@@ -41,11 +41,16 @@ class BlogDetailLivewire extends Component
             ->take(3)
             ->get();
 
+        // Les repères [photo1]…[photo4] deviennent des photos ; celles non placées vont en galerie.
+        [$contenu, $placed] = $post->contentWithPhotos(HtmlSanitizer::clean($post->contenu));
+        $gallery = array_values(array_diff_key($post->photos, array_flip($placed)));
+
         $description = $post->meta_description ?: Str::limit($post->resume, 160);
 
         return view('livewire.frontend.blog-detail-livewire', [
             'post' => $post,
-            'contenu' => HtmlSanitizer::clean($post->contenu),
+            'contenu' => $contenu,
+            'gallery' => $gallery,
             'previous' => $previous,
             'next' => $next,
             'related' => $related,

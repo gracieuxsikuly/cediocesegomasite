@@ -61,6 +61,55 @@
 
                 <div class="card">
                     <div class="card-body">
+                        <h5 class="card-title mb-1"><i class="bx bx-images"></i> Photos supplémentaires <small class="text-muted fw-normal">(4 max)</small></h5>
+                        <p class="text-muted small mb-3">
+                            Ajoutez jusqu'à 4 photos en plus de la couverture. Placez le curseur dans le texte puis cliquez sur
+                            « Insérer dans le texte » : le repère <code>[photo1]</code>, <code>[photo2]</code>… sera remplacé par la photo sur le site.
+                            Les photos non placées s'affichent à la fin de l'article.
+                        </p>
+                        <div class="row g-3">
+                            @for ($n = 1; $n <= \App\Models\BlogPost::MAX_PHOTOS; $n++)
+                                @php
+                                    $upload = $newPhotos[$n] ?? null;
+                                    $saved = (isset($photos[$n]) && ! isset($removedPhotos[$n])) ? $photos[$n] : null;
+                                    $previewUrl = null;
+                                    if ($upload && ! $errors->has('newPhotos.'.$n) && method_exists($upload, 'temporaryUrl')) {
+                                        try { $previewUrl = $upload->temporaryUrl(); } catch (\Throwable) { $previewUrl = null; }
+                                    } elseif ($saved) {
+                                        $previewUrl = \App\Support\PublicMedia::encodedUrl($saved['path']);
+                                    }
+                                @endphp
+                                <div class="col-md-6" wire:key="photo-slot-{{ $n }}">
+                                    <div class="border rounded p-2 h-100">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <strong class="small">Photo {{ $n }} <code>[photo{{ $n }}]</code></strong>
+                                            @if ($previewUrl)
+                                                <button type="button" class="btn btn-sm btn-link text-danger p-0" wire:click="removePhoto({{ $n }})"><i class="bx bx-trash"></i> Retirer</button>
+                                            @elseif (isset($removedPhotos[$n]))
+                                                <button type="button" class="btn btn-sm btn-link p-0" wire:click="restorePhoto({{ $n }})"><i class="bx bx-undo"></i> Annuler</button>
+                                            @endif
+                                        </div>
+                                        @if ($previewUrl)
+                                            <img src="{{ $previewUrl }}" class="rounded w-100 mb-2" style="aspect-ratio: 16/10; object-fit: cover;" alt="">
+                                        @else
+                                            <div class="rounded bg-light d-flex align-items-center justify-content-center text-muted mb-2" style="aspect-ratio: 16/10;"><i class="bx bx-image-add font-size-24"></i></div>
+                                        @endif
+                                        <input type="file" class="form-control form-control-sm @error('newPhotos.'.$n) is-invalid @enderror" wire:model="newPhotos.{{ $n }}" accept="image/jpeg,image/png,image/webp">
+                                        <div wire:loading wire:target="newPhotos.{{ $n }}" class="small text-muted mt-1">Envoi de la photo...</div>
+                                        @error('newPhotos.'.$n) <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        <input type="text" class="form-control form-control-sm mt-2" wire:model.blur="photoLegendes.{{ $n }}" placeholder="Légende (facultatif)" maxlength="255">
+                                        <button type="button" class="btn btn-sm btn-outline-primary w-100 mt-2" onclick="window.blogInsertPhoto && window.blogInsertPhoto({{ $n }})">
+                                            <i class="bx bx-text"></i> Insérer dans le texte
+                                        </button>
+                                    </div>
+                                </div>
+                            @endfor
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
                         <h5 class="card-title mb-3"><i class="bx bx-search-alt"></i> Référencement et partage</h5>
                         <label class="form-label">Description pour Google / Facebook / WhatsApp</label>
                         <textarea class="form-control" rows="2" wire:model.blur="meta_description" maxlength="300" placeholder="Si vide, le résumé est utilisé."></textarea>
@@ -84,10 +133,19 @@
                                 <span class="badge bg-warning text-dark">Brouillon</span>
                             @endif
                         </p>
+                        @if ($post?->is_scheduled)
+                            <div class="alert alert-info py-2 small">
+                                Cet article n'est pas encore visible : il apparaîtra sur le site le
+                                <strong>{{ $post->publie_le_local->translatedFormat('d F Y à H:i') }}</strong>.
+                                <button type="button" class="btn btn-sm btn-info mt-2 w-100" wire:click="publishNow" wire:loading.attr="disabled">
+                                    <i class="bx bx-send"></i> Publier maintenant
+                                </button>
+                            </div>
+                        @endif
                         <div class="mb-3">
-                            <label class="form-label">Date de publication</label>
+                            <label class="form-label">Date de publication <small class="text-muted">(heure de Goma)</small></label>
                             <input type="datetime-local" class="form-control" wire:model="publie_le">
-                            <small class="text-muted">Vide = maintenant. Une date future programme l'article.</small>
+                            <small class="text-muted">Vide = maintenant. Une date future programme l'article (il reste invisible jusque-là).</small>
                             @error('publie_le') <span class="text-danger small d-block">{{ $message }}</span> @enderror
                         </div>
                         <div class="form-check form-switch mb-4">
@@ -95,11 +153,11 @@
                             <label class="form-check-label" for="en_vedette">Mettre à la une du blog</label>
                         </div>
                         <div class="d-grid gap-2">
-                            <button type="button" class="btn btn-primary" wire:click="publish" wire:loading.attr="disabled" wire:target="publish,saveDraft,image">
+                            <button type="button" class="btn btn-primary" wire:click="publish" wire:loading.attr="disabled" wire:target="publish,saveDraft,image,newPhotos">
                                 <span wire:loading.remove wire:target="publish"><i class="bx bx-send"></i> {{ $post?->statut === 'publie' ? 'Mettre à jour' : 'Publier' }}</span>
                                 <span wire:loading wire:target="publish">Publication...</span>
                             </button>
-                            <button type="button" class="btn btn-outline-secondary" wire:click="saveDraft" wire:loading.attr="disabled" wire:target="publish,saveDraft,image">
+                            <button type="button" class="btn btn-outline-secondary" wire:click="saveDraft" wire:loading.attr="disabled" wire:target="publish,saveDraft,image,newPhotos">
                                 <span wire:loading.remove wire:target="saveDraft"><i class="bx bx-save"></i> {{ $post?->statut === 'publie' ? 'Repasser en brouillon' : 'Enregistrer le brouillon' }}</span>
                                 <span wire:loading wire:target="saveDraft">Enregistrement...</span>
                             </button>
@@ -189,6 +247,18 @@
                 },
             },
         });
+
+        // Insère le repère [photoN] à l'endroit du curseur, sur sa propre ligne.
+        window.blogInsertPhoto = (numero) => {
+            const range = quill.getSelection(true) || { index: quill.getLength() - 1 };
+            let index = range.index;
+            const before = index > 0 ? quill.getText(index - 1, 1) : '\n';
+            if (before !== '\n') { quill.insertText(index, '\n', 'user'); index++; }
+            const marker = '[photo' + numero + ']';
+            quill.insertText(index, marker + '\n', 'user');
+            quill.setSelection(index + marker.length + 1, 0);
+            status.textContent = 'Repère ' + marker + ' inséré : la photo ' + numero + ' s\'affichera à cet endroit.';
+        };
 
         // Synchronise le contenu avec Livewire sans requête (envoyé avec Publier / Brouillon).
         quill.on('text-change', () => $wire.set('contenu', quill.root.innerHTML, false));

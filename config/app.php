@@ -68,6 +68,12 @@ return [
     'timezone' => 'UTC',
 
     /*
+    | Fuseau horaire des utilisateurs (Goma, UTC+2) : utilisé pour saisir et
+    | afficher les dates de publication. Les dates restent stockées en UTC.
+    */
+    'local_timezone' => env('APP_LOCAL_TIMEZONE', 'Africa/Lubumbashi'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
