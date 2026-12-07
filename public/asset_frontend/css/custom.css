@@ -120,6 +120,67 @@
 	cursor: pointer;
 }
 
+.social-share-btn.copy-link.copied{
+	border-color: #25a55f;
+	background: #25a55f;
+	color: var(--white-color);
+}
+
+/* Variante compacte (cartes du blog) */
+.social-share-box.is-compact{
+	gap: 6px;
+	margin: 0;
+}
+
+.social-share-box.is-compact .social-share-btn{
+	width: 34px;
+	height: 34px;
+	font-size: 14px;
+}
+
+.blog-card-footer{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.blog-featured-actions{
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 18px;
+}
+
+/* Bandeau « partager le blog » */
+.blog-share-bar{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px 30px;
+	margin: 0 0 40px;
+	padding: 18px 28px;
+	background: var(--secondary-color);
+	border-radius: 20px;
+}
+
+.blog-share-bar strong{
+	display: block;
+	font-size: 20px;
+	color: var(--primary-color);
+}
+
+.blog-share-bar span{
+	font-size: 15px;
+	color: var(--text-color);
+}
+
+.blog-share-bar .social-share-box{
+	margin: 0;
+}
+
 .photo-gallery .social-share-box{
 	justify-content: center;
 	margin-top: 12px;
@@ -6945,55 +7006,295 @@ a.blog-category:hover{
 	color: var(--primary-color);
 }
 
-/* Photos supplémentaires placées dans le texte avec [photo1]…[photo4] */
-.blog-inline-photo{
-	margin: 25px 0;
+/* Le contenu contient les photos placées à côté du texte */
+.blog-content{
+	display: flow-root;
 }
 
+/* Citations : plusieurs lignes regroupées dans un seul encadré */
+.blog-content blockquote{
+	margin: 30px 0;
+}
+
+.blog-content blockquote p{
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 1.6;
+	margin-bottom: 10px;
+}
+
+.blog-content blockquote p:first-child{
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.blog-content ol,
+.blog-content ul{
+	padding-left: 22px;
+	margin-bottom: 24px;
+}
+
+/* À côté d'une photo, citations et code restent des encadrés entiers */
+.blog-content blockquote,
+.blog-content pre{
+	overflow: hidden;
+}
+
+/* Photos supplémentaires placées avec [photo1]…[photo4] */
+.blog-inline-photo{
+	margin: 0;
+}
+
+.blog-inline-photo a{
+	display: block;
+	overflow: hidden;
+	border-radius: 18px;
+	cursor: zoom-in;
+}
+
+.blog-content .blog-inline-photo img,
 .blog-inline-photo img{
 	display: block;
 	width: 100%;
 	height: auto;
 	margin: 0;
-	border-radius: 0 0 40px 0;
+	border-radius: 18px;
+	transition: transform 0.5s ease;
+}
+
+.blog-inline-photo a:hover img{
+	transform: scale(1.04);
 }
 
 .blog-inline-photo figcaption{
 	margin-top: 8px;
 	font-size: 14px;
+	line-height: 1.4;
 	font-style: italic;
 	color: var(--text-color);
 	text-align: center;
 }
 
-/* Photos non placées dans le texte : galerie en fin d'article */
-.blog-gallery{
+/* Photo horizontale seule : pleine largeur */
+.blog-photo-wide{
+	margin: 30px 0;
+}
+
+/* Photo verticale seule : à côté du texte (une seule à la fois) */
+.blog-photo-side{
+	clear: both;
+	width: 40%;
+	margin-top: 6px;
+	margin-bottom: 20px;
+}
+
+.blog-photo-side.is-right{
+	float: right;
+	margin-left: 30px;
+}
+
+/* Plusieurs photos qui se suivent : grille */
+.blog-photo-group{
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
-	gap: 20px;
-	margin: 10px 0 30px;
+	gap: 14px;
+	margin: 30px 0;
+	clear: both;
 }
 
-.blog-gallery-1{
-	grid-template-columns: 1fr;
+.blog-photo-group.cols-3{
+	grid-template-columns: repeat(3, 1fr);
 }
 
-.blog-gallery .blog-inline-photo{
-	margin: 0;
-}
-
-.blog-gallery .blog-inline-photo img{
+.blog-photo-group .blog-inline-photo img{
 	aspect-ratio: 4 / 3;
 	object-fit: cover;
 }
 
-.blog-gallery-1 .blog-inline-photo img{
-	aspect-ratio: auto;
+.blog-photo-group.is-portrait .blog-inline-photo img{
+	aspect-ratio: 3 / 4;
+	object-position: center 30%;
 }
 
-@media only screen and (max-width: 575px){
-	.blog-gallery{
-		grid-template-columns: 1fr;
+/* Photos non placées dans le texte */
+.blog-gallery{
+	clear: both;
+	margin: 40px 0 10px;
+}
+
+.blog-gallery h3{
+	font-size: 22px;
+	margin-bottom: 15px;
+}
+
+.blog-gallery h3 i{
+	color: var(--accent-color);
+	margin-right: 6px;
+}
+
+.blog-gallery .blog-photo-group{
+	margin: 0;
+}
+
+/* Document PDF joint */
+.blog-attachment{
+	clear: both;
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	margin: 35px 0 10px;
+	padding: 20px 24px;
+	background: var(--secondary-color);
+	border: 1px solid var(--divider-color);
+	border-left: 5px solid #e2412e;
+	border-radius: 16px;
+}
+
+.blog-attachment-icon{
+	flex: 0 0 56px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 14px;
+	background: #fde8e6;
+	color: #e2412e;
+	font-size: 28px;
+}
+
+.blog-attachment-body{
+	flex: 1;
+	min-width: 0;
+}
+
+.blog-attachment-body small{
+	display: block;
+	font-size: 13px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--text-color);
+}
+
+.blog-attachment-body strong{
+	display: block;
+	font-size: 18px;
+	color: var(--primary-color);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.blog-attachment-body span{
+	font-size: 14px;
+	color: var(--text-color);
+}
+
+.blog-attachment-actions{
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	flex-shrink: 0;
+}
+
+.blog-attachment-open{
+	font-weight: 600;
+	color: var(--primary-color);
+	text-decoration: underline;
+}
+
+/* Agrandissement des photos */
+.blog-lightbox{
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 40px 70px;
+	background: rgba(10, 18, 30, 0.92);
+}
+
+.blog-lightbox[hidden]{
+	display: none;
+}
+
+.blog-lightbox figure{
+	margin: 0;
+	max-width: 100%;
+	max-height: 100%;
+	text-align: center;
+}
+
+.blog-lightbox img{
+	max-width: 100%;
+	max-height: calc(100vh - 120px);
+	border-radius: 10px;
+}
+
+.blog-lightbox figcaption{
+	margin-top: 12px;
+	color: #fff;
+	font-size: 15px;
+}
+
+.blog-lightbox-close,
+.blog-lightbox-nav{
+	position: absolute;
+	border: 0;
+	background: rgba(255, 255, 255, 0.12);
+	color: #fff;
+	border-radius: 50%;
+	width: 48px;
+	height: 48px;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.blog-lightbox-close{
+	top: 20px;
+	right: 20px;
+	font-size: 32px;
+}
+
+.blog-lightbox-nav{
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.blog-lightbox-nav.prev{ left: 15px; }
+.blog-lightbox-nav.next{ right: 15px; }
+
+.blog-lightbox-close:hover,
+.blog-lightbox-nav:hover{
+	background: var(--accent-color);
+}
+
+@media only screen and (max-width: 767px){
+	.blog-photo-side,
+	.blog-photo-side.is-right{
+		float: none;
+		width: 100%;
+		margin: 25px 0;
+	}
+
+	.blog-photo-group.cols-3{
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	.blog-attachment{
+		flex-wrap: wrap;
+		padding: 18px;
+	}
+
+	.blog-attachment-actions{
+		width: 100%;
+		justify-content: space-between;
+	}
+
+	.blog-lightbox{
+		padding: 60px 10px;
 	}
 }
 

@@ -41,10 +41,31 @@
                             <span><i class="fa-regular fa-calendar"></i> {{ $featured->publie_le->translatedFormat('d F Y') }}</span>
                             <span><i class="fa-regular fa-clock"></i> {{ $featured->reading_time }} min</span>
                         </div>
-                        <a href="{{ $featured->url }}" class="btn-default">Lire l'article</a>
+                        <div class="blog-featured-actions">
+                            <a href="{{ $featured->url }}" class="btn-default">Lire l'article</a>
+                            @include('partials.social-share-buttons', [
+                                'shareUrl' => $featured->url,
+                                'shareTitle' => $featured->titre,
+                                'shareCompact' => true,
+                            ])
+                        </div>
                     </div>
                 </article>
             @endif
+
+            {{-- Partage de la page du blog --}}
+            <div class="blog-share-bar wow fadeInUp">
+                <div>
+                    <strong>Faites connaître nos publications</strong>
+                    <span>Partagez le blog de la Croisade Eucharistique avec vos proches.</span>
+                </div>
+                @include('partials.social-share-buttons', [
+                    'shareUrl' => route('blog.index'),
+                    'shareTitle' => 'Blog de la Croisade Eucharistique — Diocèse de Goma',
+                    'shareDescription' => 'Actualités, réflexions et témoignages',
+                    'shareLabel' => 'Partager le blog',
+                ])
+            </div>
 
             <div class="row">
                 {{-- Liste des articles --}}
@@ -67,6 +88,7 @@
                                 @include('partials.blog-card', ['post' => $post])
                             </div>
                         @empty
+                            @if (! $featured)
                             <div class="col-12">
                                 <div class="blog-empty">
                                     <i class="fa-regular fa-newspaper"></i>
@@ -78,6 +100,8 @@
                                     @endif
                                 </div>
                             </div>
+                            @endif
+
                         @endforelse
                     </div>
 

@@ -1,6 +1,14 @@
 <div>
     <div class="reading-progress" aria-hidden="true"><span id="readingProgress"></span></div>
 
+    {{-- Agrandissement des photos de l'article --}}
+    <div class="blog-lightbox" id="blogLightbox" hidden>
+        <button type="button" class="blog-lightbox-close" aria-label="Fermer">&times;</button>
+        <button type="button" class="blog-lightbox-nav prev" aria-label="Photo précédente"><i class="fa-solid fa-chevron-left"></i></button>
+        <figure><img src="" alt=""><figcaption></figcaption></figure>
+        <button type="button" class="blog-lightbox-nav next" aria-label="Photo suivante"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
     <!-- Page Header Start -->
     <div class="page-header">
         <div class="container">
@@ -64,18 +72,27 @@
                             {!! $contenu !!}
                         </div>
 
-                        @if (! empty($gallery))
-                            <div class="blog-gallery blog-gallery-{{ min(count($gallery), 4) }}">
-                                @foreach ($gallery as $photo)
-                                    <figure class="blog-inline-photo">
-                                        <a href="{{ $photo['url'] }}" target="_blank" rel="noopener">
-                                            <img src="{{ $photo['url'] }}" alt="{{ $photo['legende'] ?: $post->titre }}" loading="lazy">
-                                        </a>
-                                        @if ($photo['legende'])
-                                            <figcaption>{{ $photo['legende'] }}</figcaption>
-                                        @endif
-                                    </figure>
-                                @endforeach
+                        @if ($gallery !== '')
+                            <section class="blog-gallery">
+                                <h3><i class="fa-regular fa-images"></i> En images</h3>
+                                {!! $gallery !!}
+                            </section>
+                        @endif
+
+                        @if ($post->pdf_url)
+                            <div class="blog-attachment">
+                                <span class="blog-attachment-icon"><i class="fa-regular fa-file-pdf"></i></span>
+                                <div class="blog-attachment-body">
+                                    <small>Document à télécharger</small>
+                                    <strong>{{ $post->pdf_name }}</strong>
+                                    @if ($post->pdf_size)
+                                        <span>PDF · {{ $post->pdf_size }}</span>
+                                    @endif
+                                </div>
+                                <div class="blog-attachment-actions">
+                                    <a href="{{ $post->pdf_url }}" target="_blank" rel="noopener" class="blog-attachment-open">Ouvrir</a>
+                                    <a href="{{ $post->pdf_url }}" download="{{ $post->pdf_name }}" class="btn-default">Télécharger</a>
+                                </div>
                             </div>
                         @endif
 
@@ -143,6 +160,44 @@
 </div>
 
 @push('scripts')
+<script>
+    (function () {
+        var box = document.getElementById('blogLightbox');
+        var links = Array.prototype.slice.call(document.querySelectorAll('#blogArticle .blog-photo-link'));
+        if (!box || !links.length) { return; }
+        var img = box.querySelector('img');
+        var caption = box.querySelector('figcaption');
+        var current = 0;
+
+        function show(i) {
+            current = (i + links.length) % links.length;
+            img.src = links[current].getAttribute('href');
+            img.alt = links[current].querySelector('img').alt;
+            caption.textContent = links[current].dataset.caption || '';
+            box.hidden = false;
+            document.body.style.overflow = 'hidden';
+        }
+        function close() {
+            box.hidden = true;
+            document.body.style.overflow = '';
+        }
+
+        links.forEach(function (link, i) {
+            link.addEventListener('click', function (e) { e.preventDefault(); show(i); });
+        });
+        box.querySelector('.prev').addEventListener('click', function () { show(current - 1); });
+        box.querySelector('.next').addEventListener('click', function () { show(current + 1); });
+        box.querySelector('.blog-lightbox-close').addEventListener('click', close);
+        box.addEventListener('click', function (e) { if (e.target === box) { close(); } });
+        document.addEventListener('keydown', function (e) {
+            if (box.hidden) { return; }
+            if (e.key === 'Escape') { close(); }
+            if (e.key === 'ArrowLeft') { show(current - 1); }
+            if (e.key === 'ArrowRight') { show(current + 1); }
+        });
+        if (links.length < 2) { box.querySelectorAll('.blog-lightbox-nav').forEach(function (b) { b.hidden = true; }); }
+    })();
+</script>
 <script>
     (function () {
         var bar = document.getElementById('readingProgress');

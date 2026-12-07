@@ -110,6 +110,38 @@
 
                 <div class="card">
                     <div class="card-body">
+                        <h5 class="card-title mb-1"><i class="bx bxs-file-pdf"></i> Document PDF joint <small class="text-muted fw-normal">(facultatif)</small></h5>
+                        <p class="text-muted small mb-3">Les lecteurs pourront le télécharger en bas de l'article (programme, communiqué, enseignement…).</p>
+                        @if ($pdf && ! $errors->has('pdf'))
+                            <div class="d-flex align-items-center gap-2 mb-2 p-2 bg-light rounded">
+                                <i class="bx bxs-file-pdf text-danger font-size-24"></i>
+                                <span class="small text-truncate">{{ $pdf->getClientOriginalName() }} — nouveau fichier</span>
+                            </div>
+                        @elseif ($currentPdf && ! $removePdf)
+                            <div class="d-flex align-items-center gap-2 mb-2 p-2 bg-light rounded">
+                                <i class="bx bxs-file-pdf text-danger font-size-24"></i>
+                                <a href="{{ \App\Support\PublicMedia::encodedUrl($currentPdf) }}" target="_blank" class="small text-truncate flex-grow-1">{{ $post?->pdf_name ?? basename($currentPdf) }}</a>
+                                <button type="button" class="btn btn-sm btn-link text-danger p-0" wire:click="$set('removePdf', true)"><i class="bx bx-trash"></i> Retirer</button>
+                            </div>
+                        @elseif ($currentPdf && $removePdf)
+                            <div class="small text-muted mb-2">Le PDF sera retiré à l'enregistrement. <button type="button" class="btn btn-sm btn-link p-0" wire:click="$set('removePdf', false)">Annuler</button></div>
+                        @endif
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <input type="file" class="form-control @error('pdf') is-invalid @enderror" wire:model="pdf" accept="application/pdf,.pdf">
+                                <div wire:loading wire:target="pdf" class="small text-muted mt-1">Envoi du PDF...</div>
+                                @error('pdf') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <small class="text-muted">PDF uniquement, 20 Mo max.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" wire:model.blur="pdfNom" maxlength="150" placeholder="Nom affiché (ex : Programme de la session)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
                         <h5 class="card-title mb-3"><i class="bx bx-search-alt"></i> Référencement et partage</h5>
                         <label class="form-label">Description pour Google / Facebook / WhatsApp</label>
                         <textarea class="form-control" rows="2" wire:model.blur="meta_description" maxlength="300" placeholder="Si vide, le résumé est utilisé."></textarea>
@@ -153,11 +185,11 @@
                             <label class="form-check-label" for="en_vedette">Mettre à la une du blog</label>
                         </div>
                         <div class="d-grid gap-2">
-                            <button type="button" class="btn btn-primary" wire:click="publish" wire:loading.attr="disabled" wire:target="publish,saveDraft,image,newPhotos">
+                            <button type="button" class="btn btn-primary" wire:click="publish" wire:loading.attr="disabled" wire:target="publish,saveDraft,image,newPhotos,pdf">
                                 <span wire:loading.remove wire:target="publish"><i class="bx bx-send"></i> {{ $post?->statut === 'publie' ? 'Mettre à jour' : 'Publier' }}</span>
                                 <span wire:loading wire:target="publish">Publication...</span>
                             </button>
-                            <button type="button" class="btn btn-outline-secondary" wire:click="saveDraft" wire:loading.attr="disabled" wire:target="publish,saveDraft,image,newPhotos">
+                            <button type="button" class="btn btn-outline-secondary" wire:click="saveDraft" wire:loading.attr="disabled" wire:target="publish,saveDraft,image,newPhotos,pdf">
                                 <span wire:loading.remove wire:target="saveDraft"><i class="bx bx-save"></i> {{ $post?->statut === 'publie' ? 'Repasser en brouillon' : 'Enregistrer le brouillon' }}</span>
                                 <span wire:loading wire:target="saveDraft">Enregistrement...</span>
                             </button>
@@ -256,6 +288,9 @@
             if (before !== '\n') { quill.insertText(index, '\n', 'user'); index++; }
             const marker = '[photo' + numero + ']';
             quill.insertText(index, marker + '\n', 'user');
+            // Le repère doit être une ligne simple (pas un titre, une citation ou une liste).
+            quill.formatLine(index, 1, { header: false, blockquote: false, list: false, align: false }, 'user');
+            quill.removeFormat(index, marker.length, 'user');
             quill.setSelection(index + marker.length + 1, 0);
             status.textContent = 'Repère ' + marker + ' inséré : la photo ' + numero + ' s\'affichera à cet endroit.';
         };

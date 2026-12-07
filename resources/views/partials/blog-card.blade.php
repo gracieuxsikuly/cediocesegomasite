@@ -17,7 +17,12 @@
         <h2><a href="{{ $post->url }}">{{ $post->titre }}</a></h2>
         <p class="blog-card-excerpt">{{ \Illuminate\Support\Str::limit($post->resume, 120) }}</p>
     </div>
-    <div class="post-item-footer">
+    <div class="post-item-footer blog-card-footer">
         <a href="{{ $post->url }}" class="read-more-btn">Lire la suite</a>
+        @include('partials.social-share-buttons', [
+            'shareUrl' => $post->url,
+            'shareTitle' => $post->titre,
+            'shareCompact' => true,
+        ])
     </div>
 </article>

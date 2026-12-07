@@ -43,6 +43,12 @@ class BlogPostForm extends Component
     /** Numéros des photos enregistrées à supprimer à l'enregistrement. */
     public array $removedPhotos = [];
 
+    /** Document PDF joint (facultatif). */
+    public $pdf = null;
+    public $currentPdf = null;
+    public $pdfNom = '';
+    public $removePdf = false;
+
     /** Image insérée dans le corps de l'article depuis l'éditeur. */
     public $editorImage = null;
 
@@ -58,6 +64,8 @@ class BlogPostForm extends Component
             $this->blog_category_id = $post->blog_category_id ?? '';
             $this->publie_le = $post->publie_le_local?->format('Y-m-d\TH:i') ?? '';
             $this->currentImage = $post->image_couverture;
+            $this->currentPdf = $post->fichier_pdf;
+            $this->pdfNom = $post->fichier_pdf_nom ?? '';
             foreach ($post->photos as $numero => $photo) {
                 $this->photos[$numero] = ['path' => $photo['path'], 'legende' => $photo['legende']];
                 $this->photoLegendes[$numero] = $photo['legende'] ?? '';
@@ -96,6 +104,8 @@ class BlogPostForm extends Component
             'newPhotos' => 'array|max:'.BlogPost::MAX_PHOTOS,
             'newPhotos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'photoLegendes.*' => 'nullable|string|max:255',
+            'pdf' => 'nullable|file|mimes:pdf|max:20480',
+            'pdfNom' => 'nullable|string|max:150',
         ];
     }
 
@@ -107,6 +117,9 @@ class BlogPostForm extends Component
         'newPhotos.*.image' => 'Le fichier doit être une image.',
         'newPhotos.*.mimes' => 'Formats acceptés : JPG, PNG, WEBP.',
         'newPhotos.*.max' => 'Une photo ne doit pas dépasser 5 Mo.',
+        'pdf.mimes' => 'Le document joint doit être un fichier PDF.',
+        'pdf.max' => 'Le PDF ne doit pas dépasser 20 Mo.',
+        'pdf.uploaded' => 'Le PDF n\'a pas pu être envoyé (fichier trop lourd pour le serveur ?).',
     ];
 
     /** Retire une photo supplémentaire (supprimée du serveur à l'enregistrement). */
@@ -117,6 +130,15 @@ class BlogPostForm extends Component
             $this->removedPhotos[$numero] = $numero;
         }
         $this->resetValidation('newPhotos.'.$numero);
+    }
+
+    /** Un nouveau PDF : son nom de fichier sert de nom affiché par défaut. */
+    public function updatedPdf(): void
+    {
+        $this->removePdf = false;
+        if ($this->pdf && trim((string) $this->pdfNom) === '') {
+            $this->pdfNom = pathinfo($this->pdf->getClientOriginalName(), PATHINFO_FILENAME);
+        }
     }
 
     /** Annule le retrait d'une photo enregistrée. */
@@ -196,6 +218,16 @@ class BlogPostForm extends Component
         }
 
         $data['images'] = $this->storePhotos();
+
+        if ($this->pdf) {
+            PublicMedia::delete($this->currentPdf);
+            $data['fichier_pdf'] = PublicMedia::store($this->pdf, 'uploads/blog/documents');
+        } elseif ($this->removePdf) {
+            PublicMedia::delete($this->currentPdf);
+            $data['fichier_pdf'] = null;
+        }
+        $hasPdf = $this->pdf || ($this->currentPdf && ! $this->removePdf);
+        $data['fichier_pdf_nom'] = $hasPdf ? (trim((string) $this->pdfNom) ?: null) : null;
 
         if ($this->post) {
             $this->post->update($data);
