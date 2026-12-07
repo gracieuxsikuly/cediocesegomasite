@@ -36,7 +36,11 @@ class BlogPostCrud extends Component
     {
         $post = BlogPost::findOrFail($id);
 
-        if ($post->statut === BlogPost::STATUT_PUBLIE) {
+        if ($post->is_scheduled) {
+            // Article programmé : on le publie tout de suite.
+            $post->update(['publie_le' => now()]);
+            $message = 'Article publié maintenant.';
+        } elseif ($post->statut === BlogPost::STATUT_PUBLIE) {
             $post->update(['statut' => BlogPost::STATUT_BROUILLON]);
             $message = 'Article repassé en brouillon.';
         } else {
@@ -73,6 +77,9 @@ class BlogPostCrud extends Component
         }
 
         PublicMedia::delete($post->image_couverture);
+        foreach ($post->photos as $photo) {
+            PublicMedia::delete($photo['path']);
+        }
         $post->delete();
 
         LivewireAlert::title('Succès')->text('Article supprimé.')->success()->timer(3000)->show();
@@ -98,6 +105,7 @@ class BlogPostCrud extends Component
             'stats' => [
                 'total' => BlogPost::count(),
                 'publies' => BlogPost::published()->count(),
+                'programmes' => BlogPost::where('statut', BlogPost::STATUT_PUBLIE)->where('publie_le', '>', now())->count(),
                 'brouillons' => BlogPost::where('statut', BlogPost::STATUT_BROUILLON)->count(),
                 'vues' => (int) BlogPost::sum('nombre_vues'),
             ],

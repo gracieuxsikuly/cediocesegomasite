@@ -64,6 +64,21 @@
                             {!! $contenu !!}
                         </div>
 
+                        @if (! empty($gallery))
+                            <div class="blog-gallery blog-gallery-{{ min(count($gallery), 4) }}">
+                                @foreach ($gallery as $photo)
+                                    <figure class="blog-inline-photo">
+                                        <a href="{{ $photo['url'] }}" target="_blank" rel="noopener">
+                                            <img src="{{ $photo['url'] }}" alt="{{ $photo['legende'] ?: $post->titre }}" loading="lazy">
+                                        </a>
+                                        @if ($photo['legende'])
+                                            <figcaption>{{ $photo['legende'] }}</figcaption>
+                                        @endif
+                                    </figure>
+                                @endforeach
+                            </div>
+                        @endif
+
                         {{-- Mots-clés et partage --}}
                         <footer class="blog-article-footer">
                             @if ($post->tag_list)

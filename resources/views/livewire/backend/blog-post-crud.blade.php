@@ -21,10 +21,11 @@
             @foreach ([
                 ['Articles', $stats['total'], 'bx-news', 'primary'],
                 ['Publiés', $stats['publies'], 'bx-check-circle', 'success'],
+                ['Programmés', $stats['programmes'], 'bx-time-five', 'info'],
                 ['Brouillons', $stats['brouillons'], 'bx-edit', 'warning'],
-                ['Lectures', number_format($stats['vues'], 0, ',', ' '), 'bx-show', 'info'],
+                ['Lectures', number_format($stats['vues'], 0, ',', ' '), 'bx-show', 'secondary'],
             ] as [$label, $value, $icon, $color])
-                <div class="col-md-3 col-6">
+                <div class="col-xl col-md-4 col-6">
                     <div class="card mini-stats-wid">
                         <div class="card-body">
                             <div class="d-flex">
@@ -87,7 +88,7 @@
                                         <a href="{{ route('blog.admin.edit', $post) }}" class="fw-semibold text-dark">{{ \Illuminate\Support\Str::limit($post->titre, 70) }}</a>
                                         <div class="text-muted small">
                                             {{ $post->author_name }} ·
-                                            @if ($post->publie_le) {{ $post->publie_le->translatedFormat('d M Y à H:i') }} @else modifié {{ $post->updated_at->diffForHumans() }} @endif
+                                            @if ($post->publie_le) {{ $post->publie_le_local->translatedFormat('d M Y à H:i') }} @else modifié {{ $post->updated_at->diffForHumans() }} @endif
                                             · {{ $post->reading_time }} min de lecture
                                         </div>
                                     </td>
@@ -101,6 +102,7 @@
                                     <td>
                                         @if ($post->is_scheduled)
                                             <span class="badge bg-info">Programmé</span>
+                                            <div class="small text-muted">visible le {{ $post->publie_le_local->translatedFormat('d/m à H:i') }}</div>
                                         @elseif ($post->is_published)
                                             <span class="badge bg-success">Publié</span>
                                         @else
@@ -119,8 +121,9 @@
                                                 <a href="{{ $post->url }}" target="_blank" class="btn btn-sm btn-light" title="Voir"><i class="bx bx-show"></i></a>
                                             @endif
                                             <a href="{{ route('blog.admin.edit', $post) }}" class="btn btn-sm btn-warning" title="Modifier"><i class="bx bx-edit"></i></a>
-                                            <button type="button" class="btn btn-sm {{ $post->statut === 'publie' ? 'btn-secondary' : 'btn-success' }}" wire:click="togglePublish({{ $post->id }})" title="{{ $post->statut === 'publie' ? 'Dépublier' : 'Publier' }}">
-                                                <i class="bx {{ $post->statut === 'publie' ? 'bx-hide' : 'bx-send' }}"></i>
+                                            @php $canUnpublish = $post->statut === 'publie' && ! $post->is_scheduled; @endphp
+                                            <button type="button" class="btn btn-sm {{ $canUnpublish ? 'btn-secondary' : 'btn-success' }}" wire:click="togglePublish({{ $post->id }})" title="{{ $canUnpublish ? 'Dépublier' : 'Publier maintenant' }}">
+                                                <i class="bx {{ $canUnpublish ? 'bx-hide' : 'bx-send' }}"></i>
                                             </button>
                                             <button type="button" class="btn btn-sm btn-danger" wire:click="deletePost({{ $post->id }})" title="Supprimer"><i class="bx bx-trash"></i></button>
                                         </div>
