@@ -153,34 +153,6 @@
 	gap: 18px;
 }
 
-/* Bandeau « partager le blog » */
-.blog-share-bar{
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 10px 30px;
-	margin: 0 0 40px;
-	padding: 18px 28px;
-	background: var(--secondary-color);
-	border-radius: 20px;
-}
-
-.blog-share-bar strong{
-	display: block;
-	font-size: 20px;
-	color: var(--primary-color);
-}
-
-.blog-share-bar span{
-	font-size: 15px;
-	color: var(--text-color);
-}
-
-.blog-share-bar .social-share-box{
-	margin: 0;
-}
-
 .photo-gallery .social-share-box{
 	justify-content: center;
 	margin-top: 12px;
